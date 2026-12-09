@@ -703,11 +703,12 @@ class WorkspaceSessionsScreenState extends State<WorkspaceSessionsScreen>
     return RefreshIndicator(
       onRefresh: refresh,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(
+        // Clears the floating navigation bar (expressive-navigation EN7).
+        padding: EdgeInsets.fromLTRB(
           HermesSpacing.lg,
           HermesSpacing.md,
           HermesSpacing.lg,
-          HermesSpacing.xl,
+          HermesSpacing.xl + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
           if (data.isPartial)

@@ -212,7 +212,10 @@ class MorePane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.only(bottom: HermesSpacing.xl),
+      // Clears the floating navigation bar (expressive-navigation EN7).
+      padding: EdgeInsets.only(
+        bottom: HermesSpacing.xl + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         for (final section in sections) ...[
           SectionHeader(title: section.title),

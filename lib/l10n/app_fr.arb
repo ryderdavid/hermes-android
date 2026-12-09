@@ -1716,5 +1716,7 @@
   "keys_moving": "Déplacement…",
   "keys_moved": "Déplacée vers 1Password",
   "keys_move_undone": "Déplacement annulé",
-  "keys_move_undone_body": "{owner} a échoué à la vérification ; la clé reste donc dans .env."
+  "keys_move_undone_body": "{owner} a échoué à la vérification ; la clé reste donc dans .env.",
+  "nav_collapse_navigation": "Réduire la navigation",
+  "nav_expand_navigation": "Développer la navigation"
 }

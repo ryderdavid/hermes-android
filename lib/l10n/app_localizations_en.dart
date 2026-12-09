@@ -7200,4 +7200,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String keys_move_undone_body(String owner) {
     return '$owner failed its check, so the key stays in .env.';
   }
+
+  @override
+  String get nav_collapse_navigation => 'Collapse navigation';
+
+  @override
+  String get nav_expand_navigation => 'Expand navigation';
 }

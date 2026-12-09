@@ -7084,4 +7084,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String keys_move_undone_body(String owner) {
     return '$owner の確認に失敗したため、キーは .env に残ります。';
   }
+
+  @override
+  String get nav_collapse_navigation => 'ナビゲーションを折りたたむ';
+
+  @override
+  String get nav_expand_navigation => 'ナビゲーションを展開';
 }

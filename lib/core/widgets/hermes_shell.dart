@@ -2,7 +2,8 @@
 ///
 /// Replaces drawer-hidden navigation with the validated top-level structure
 /// Home / Projects / Activity / More, so every capability is one tap away.
-/// Adapts to a bottom bar on phones and a side rail on tablets/foldables.
+/// Adapts to a floating bar with a docked new-chat button on narrow windows
+/// and an expressive rail on wide ones (openspec `expressive-navigation`).
 /// See `docs/ANDROID_DAILY_DRIVER_ROADMAP.md`.
 library;
 
@@ -12,6 +13,8 @@ import 'package:hermes_android/core/l10n/l10n.dart';
 
 import '../theme/hermes_icons.dart';
 import '../theme/hermes_theme.dart';
+import 'hermes_navigation.dart';
+import 'nav_rail_preference.dart';
 
 /// A top-level destination of the Hermes app.
 enum HermesDestination {
@@ -51,8 +54,8 @@ enum HermesDestination {
     };
   }
 
-  /// Selected glyph: the same shape in Phosphor fill. NavigationBar and
-  /// NavigationRail swap to it with their own selection animation.
+  /// Selected glyph: the same shape in Phosphor fill, swapped in on the
+  /// selected destination of the bar and the rail.
   IconData get selectedIcon {
     return switch (this) {
       HermesDestination.home => HermesIcons.homeFill,
@@ -101,29 +104,36 @@ class HermesPaneVisibility extends InheritedWidget {
 /// Activity); a zero or negative count renders nothing so the bar stays calm
 /// when there is nothing to report.
 class HermesShell extends StatefulWidget {
-  /// Below this width the shell uses a bottom bar; at or above it, a rail.
+  /// Below this width the shell uses the floating bar; at or above it, the
+  /// expressive rail.
   static const double railBreakpoint = 720;
 
   static const int maxBadgeCount = 99;
+
+  /// Key of [destination]'s item in the bar or the rail.
+  static Key destinationKey(HermesDestination destination) =>
+      ValueKey('hermes-nav-${destination.name}');
 
   final HermesPaneBuilder builder;
   final HermesDestination initialDestination;
   final Map<HermesDestination, int> badges;
   final ValueChanged<HermesDestination>? onDestinationChanged;
 
-  /// The shell's floating action button.
-  ///
-  /// Owned here rather than by a host Scaffold: the shell draws the bottom
-  /// bar, so a FAB placed above it would float over the last destination and
-  /// swallow its taps.
-  final Widget? floatingActionButton;
+  /// Starts a new chat. When set, the shell draws the new-chat button: docked
+  /// beside the floating bar, or "New chat" at the top of the rail, on every
+  /// destination (EN4). The shell owns it so it never covers navigation.
+  final VoidCallback? onNewChat;
+
+  /// Key of the new-chat button in either posture.
+  final Key? newChatKey;
 
   const HermesShell({
     required this.builder,
     this.initialDestination = HermesDestination.home,
     this.badges = const {},
     this.onDestinationChanged,
-    this.floatingActionButton,
+    this.onNewChat,
+    this.newChatKey,
     super.key,
   });
 
@@ -131,11 +141,30 @@ class HermesShell extends StatefulWidget {
   State<HermesShell> createState() => _HermesShellState();
 }
 
-class _HermesShellState extends State<HermesShell> {
+class _HermesShellState extends State<HermesShell> with WidgetsBindingObserver {
   late HermesDestination _current = widget.initialDestination;
   late final Set<HermesDestination> _visitedDestinations = {
     widget.initialDestination,
   };
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // The host Scaffold strips the keyboard inset from this subtree, so the
+  // shell watches the window itself to hide the bar while typing (EN8).
+  @override
+  void didChangeMetrics() {
+    if (mounted) setState(() {});
+  }
 
   void _select(HermesDestination destination) {
     // Re-tapping the active destination is a no-op rather than a rebuild or a
@@ -148,21 +177,26 @@ class _HermesShellState extends State<HermesShell> {
     widget.onDestinationChanged?.call(destination);
   }
 
-  Widget? _badge(HermesDestination destination) {
+  String? _badge(HermesDestination destination) {
     final count = widget.badges[destination] ?? 0;
     if (count <= 0) return null;
-    final text = count > HermesShell.maxBadgeCount
+    return count > HermesShell.maxBadgeCount
         ? '${HermesShell.maxBadgeCount}+'
         : '$count';
-    return Badge(label: Text(text));
   }
 
-  Widget _icon(HermesDestination destination, {required bool selected}) {
-    final icon = Icon(selected ? destination.selectedIcon : destination.icon);
-    final badge = _badge(destination);
-    if (badge == null) return icon;
-    return Badge(label: (badge as Badge).label, child: icon);
-  }
+  List<HermesNavItem> _items(BuildContext context) => [
+    for (final destination in HermesDestination.values)
+      HermesNavItem(
+        key: HermesShell.destinationKey(destination),
+        label: destination.label(context.l10n),
+        icon: destination.icon,
+        selectedIcon: destination.selectedIcon,
+        badge: _badge(destination),
+      ),
+  ];
+
+  void _selectIndex(int index) => _select(HermesDestination.values[index]);
 
   @override
   Widget build(BuildContext context) {
@@ -194,128 +228,48 @@ class _HermesShellState extends State<HermesShell> {
     if (useRail) {
       return Scaffold(
         backgroundColor: tokens.surface,
-        floatingActionButton: widget.floatingActionButton,
         body: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            NavigationRail(
-              selectedIndex: _current.index,
-              onDestinationSelected: (index) =>
-                  _select(HermesDestination.values[index]),
-              labelType: NavigationRailLabelType.all,
-              destinations: [
-                for (final destination in HermesDestination.values)
-                  NavigationRailDestination(
-                    icon: _icon(destination, selected: false),
-                    selectedIcon: _icon(destination, selected: true),
-                    label: Text(destination.label(context.l10n)),
-                  ),
-              ],
+            ValueListenableBuilder<bool>(
+              valueListenable: navRailExpanded,
+              builder: (context, expanded, _) => HermesExpressiveRail(
+                items: _items(context),
+                selectedIndex: _current.index,
+                onSelected: _selectIndex,
+                expanded: expanded,
+                onToggle: () => NavRailPreferences.save(!expanded),
+                toggleLabel: expanded
+                    ? context.l10n.nav_collapse_navigation
+                    : context.l10n.nav_expand_navigation,
+                onNewChat: widget.onNewChat,
+                newChatKey: widget.newChatKey,
+                newChatLabel: context.l10n.new_chat_2,
+              ),
             ),
-            VerticalDivider(width: 1, color: tokens.border),
             Expanded(child: pane),
           ],
         ),
       );
     }
 
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final labelSize = screenWidth < 360 ? 9.0 : 10.0;
-    TextStyle labelStyle(Set<WidgetState> states) {
-      final base = Theme.of(
-        context,
-      ).navigationBarTheme.labelTextStyle?.resolve(states);
-      return (base ?? const TextStyle()).copyWith(fontSize: labelSize);
-    }
-
-    final labelWidth = _barLabelWidth(
-      context,
-      labelStyle(const {}),
-      screenWidth / HermesDestination.values.length,
-    );
-
+    final keyboardOpen = View.of(context).viewInsets.bottom > 0;
     return Scaffold(
       backgroundColor: tokens.surface,
+      // The dock floats over the content; panes see its height in
+      // MediaQuery.padding and pad their lists by it (EN7).
+      extendBody: true,
       body: pane,
-      floatingActionButton: widget.floatingActionButton,
-      // Label sizes are the worst-case bases: the NavigationBar clamps its
-      // label text scaling at 1.3x internally (Flutter keeps the visual
-      // hierarchy), so 9sp fits every shipped label on a 320dp phone even at
-      // the clamp, and 10sp covers 360dp and wider. The app's 1.15x/1.30x
-      // text-size preference still scales the labels within that clamp.
-      bottomNavigationBar: NavigationBarTheme(
-        data: NavigationBarThemeData(
-          labelTextStyle: WidgetStateProperty.resolveWith(
-            (states) => _withLabelWidth(labelStyle(states), labelWidth),
-          ),
-        ),
-        child: NavigationBar(
-          selectedIndex: _current.index,
-          onDestinationSelected: (index) =>
-              _select(HermesDestination.values[index]),
-          destinations: [
-            for (final destination in HermesDestination.values)
-              NavigationDestination(
-                icon: _icon(destination, selected: false),
-                selectedIcon: _icon(destination, selected: true),
-                label: destination.label(context.l10n),
-              ),
-          ],
-        ),
-      ),
+      bottomNavigationBar: keyboardOpen
+          ? null
+          : HermesNavDock(
+              items: _items(context),
+              selectedIndex: _current.index,
+              onSelected: _selectIndex,
+              onNewChat: widget.onNewChat,
+              newChatKey: widget.newChatKey,
+              newChatTooltip: context.l10n.new_chat_2,
+            ),
     );
   }
-}
-
-/// The NavigationBar's own cap on label text scaling.
-const double _barLabelMaxScale = 1.3;
-
-/// The `wdth` axis value (100 = normal) that lets every bar label fit
-/// [slot] at [style], or 100 when they already fit.
-///
-/// Google Sans Flex runs wider than Roboto, so a long translation can wrap
-/// at large text sizes on a narrow phone. Rather than shrink the text, the
-/// labels narrow along the font's width axis, only as far as needed and
-/// never past 75.
-double _barLabelWidth(BuildContext context, TextStyle style, double slot) {
-  final labels = [
-    for (final destination in HermesDestination.values)
-      destination.label(context.l10n),
-  ];
-  final scaler = MediaQuery.textScalerOf(
-    context,
-  ).clamp(maxScaleFactor: _barLabelMaxScale);
-  bool fits(double width) {
-    final narrowed = _withLabelWidth(style, width);
-    for (final label in labels) {
-      final painter = TextPainter(
-        text: TextSpan(text: label, style: narrowed),
-        textDirection: TextDirection.ltr,
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      final overflows = painter.width > slot;
-      painter.dispose();
-      if (overflows) return false;
-    }
-    return true;
-  }
-
-  for (final width in const [100.0, 95.0, 90.0, 85.0, 80.0]) {
-    if (fits(width)) return width;
-  }
-  return 75;
-}
-
-/// [style] at the `wdth` axis value [width]. The weight goes in as `wght`
-/// too, because an explicit variation list replaces Flutter's FontWeight
-/// mapping onto the variable font.
-TextStyle _withLabelWidth(TextStyle style, double width) {
-  if (width == 100) return style;
-  final weight = (style.fontWeight ?? FontWeight.w400).value.toDouble();
-  return style.copyWith(
-    fontVariations: [
-      FontVariation('wght', weight),
-      FontVariation('wdth', width),
-    ],
-  );
 }

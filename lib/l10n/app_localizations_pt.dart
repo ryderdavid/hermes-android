@@ -7270,6 +7270,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String keys_move_undone_body(String owner) {
     return '$owner falhou a verificação, por isso a chave fica no .env.';
   }
+
+  @override
+  String get nav_collapse_navigation => 'Recolher navegação';
+
+  @override
+  String get nav_expand_navigation => 'Expandir navegação';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -13203,4 +13209,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String keys_move_undone_body(String owner) {
     return '$owner falhou na verificação, então a chave continua no .env.';
   }
+
+  @override
+  String get nav_collapse_navigation => 'Recolher navegação';
+
+  @override
+  String get nav_expand_navigation => 'Expandir navegação';
 }

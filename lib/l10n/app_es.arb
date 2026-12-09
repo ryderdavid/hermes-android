@@ -1716,5 +1716,7 @@
   "keys_moving": "Moviendo…",
   "keys_moved": "Movida a 1Password",
   "keys_move_undone": "Traslado deshecho",
-  "keys_move_undone_body": "{owner} no superó la comprobación, así que la clave sigue en .env."
+  "keys_move_undone_body": "{owner} no superó la comprobación, así que la clave sigue en .env.",
+  "nav_collapse_navigation": "Contraer navegación",
+  "nav_expand_navigation": "Expandir navegación"
 }

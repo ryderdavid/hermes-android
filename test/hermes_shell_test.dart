@@ -5,7 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'dart:io';
 
 import 'package:hermes_android/core/theme/hermes_theme.dart';
+import 'package:hermes_android/core/widgets/hermes_navigation.dart';
 import 'package:hermes_android/core/widgets/hermes_shell.dart';
+import 'package:hermes_android/core/widgets/nav_rail_preference.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'support/l10n_test_utils.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
@@ -39,6 +42,11 @@ Future<void> _loadRealFonts() async {
   );
 }
 
+const Key _newChatKey = Key('new-chat');
+
+Finder _dest(HermesDestination destination) =>
+    find.byKey(HermesShell.destinationKey(destination));
+
 /// The app's own theme: its text is Google Sans Flex, loaded above.
 ThemeData _testTheme(Brightness brightness) => hermesTheme(brightness);
 
@@ -47,11 +55,13 @@ Future<void> _pumpShell(
   HermesDestination initial = HermesDestination.home,
   ValueChanged<HermesDestination>? onDestinationChanged,
   Map<HermesDestination, int> badges = const {},
-  Widget? floatingActionButton,
-  Size size = const Size(360, 720),
+  VoidCallback? onNewChat,
+  Size size = const Size(412, 892),
   double textScale = 1.0,
   Brightness brightness = Brightness.dark,
   Locale? locale,
+  bool disableAnimations = false,
+  HermesPaneBuilder? builder,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -67,16 +77,20 @@ Future<void> _pumpShell(
         builder: (context) => MediaQuery(
           // Keep the real view metrics; only override the text scale, so the
           // shell still sees the width the test configured.
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+            disableAnimations: disableAnimations,
+          ),
           child: HermesShell(
             initialDestination: initial,
             badges: badges,
             onDestinationChanged: onDestinationChanged,
-            floatingActionButton: floatingActionButton,
-            builder: (context, destination) =>
-                Center(child: Text('pane:${destination.name}')),
+            onNewChat: onNewChat,
+            newChatKey: onNewChat == null ? null : _newChatKey,
+            builder:
+                builder ??
+                (context, destination) =>
+                    Center(child: Text('pane:${destination.name}')),
           ),
         ),
       ),
@@ -91,6 +105,10 @@ void main() {
   setUpAll(() async {
     l10n = await loadTestL10n();
     await _loadRealFonts();
+  });
+  setUp(() {
+    navRailExpanded.value = true;
+    SharedPreferences.setMockInitialValues({});
   });
   group('HermesDestination', () {
     test('declares the five validated top-level destinations in order', () {
@@ -230,140 +248,188 @@ void main() {
       }
     });
 
-    testWidgets('uses a bottom bar on a phone width', (tester) async {
-      await _pumpShell(tester, size: const Size(360, 720));
+    testWidgets('uses the floating bar on a cover width', (tester) async {
+      await _pumpShell(tester, size: const Size(412, 892));
 
-      expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.byType(NavigationRail), findsNothing);
+      expect(find.byKey(kHermesNavBarKey), findsOneWidget);
+      expect(find.byKey(kHermesNavRailKey), findsNothing);
+      expect(find.byType(NavigationBar), findsNothing);
     });
 
-    testWidgets('uses a side rail on a tablet width', (tester) async {
-      await _pumpShell(tester, size: const Size(900, 700));
+    testWidgets('uses the expressive rail on an unfolded width', (
+      tester,
+    ) async {
+      await _pumpShell(tester, size: const Size(884, 1000));
 
-      expect(find.byType(NavigationRail), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byKey(kHermesNavRailKey), findsOneWidget);
+      expect(find.byKey(kHermesNavBarKey), findsNothing);
+      expect(find.byType(NavigationRail), findsNothing);
     });
 
     testWidgets('the rail keeps navigation working', (tester) async {
       await _pumpShell(tester, size: const Size(900, 700));
 
-      await tester.tap(find.text('Activity'));
+      await tester.tap(_dest(HermesDestination.activity));
       await tester.pumpAndSettle();
 
       expect(find.text('pane:activity'), findsOneWidget);
     });
 
-    testWidgets('survives a large text scale on a narrow phone', (
+    testWidgets('the cover bar floats, labelled, 16dp above the inset', (
       tester,
     ) async {
-      await _pumpShell(tester, size: const Size(320, 640), textScale: 1.8);
+      await _pumpShell(tester, onNewChat: () {});
+      final bar = tester.getRect(find.byKey(kHermesNavBarKey));
 
-      expect(tester.takeException(), isNull);
-      expect(find.text('pane:home'), findsOneWidget);
+      expect(bar.height, 72);
+      expect(bar.bottom, 892 - 16);
+      for (final destination in HermesDestination.values) {
+        expect(
+          find.descendant(
+            of: find.byKey(kHermesNavBarKey),
+            matching: find.text(destination.label(l10n)),
+          ),
+          findsOneWidget,
+        );
+      }
+      // Bar and button stay inside the 12dp margins.
+      final button = tester.getRect(find.byKey(_newChatKey));
+      expect(bar.left, greaterThanOrEqualTo(12));
+      expect(button.right, lessThanOrEqualTo(412 - 12));
+      expect(button.size, const Size(56, 56));
+      expect(button.left - bar.right, 12);
+    });
+
+    testWidgets('the dock sits above a 3-button navigation inset', (
+      tester,
+    ) async {
+      tester.view.padding = const FakeViewPadding(bottom: 48);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+      await _pumpShell(tester);
+
+      expect(
+        tester.getRect(find.byKey(kHermesNavBarKey)).bottom,
+        892 - 48 - 16,
+      );
+    });
+
+    testWidgets('the selected pill is the tonal secondary container', (
+      tester,
+    ) async {
+      await _pumpShell(tester, initial: HermesDestination.projects);
+      final scheme = Theme.of(
+        tester.element(find.byKey(kHermesNavBarKey)),
+      ).colorScheme;
+
+      Iterable<Color?> fills(HermesDestination destination) => tester
+          .widgetList<Container>(
+            find.descendant(
+              of: _dest(destination),
+              matching: find.byType(Container),
+            ),
+          )
+          .map((c) => (c.decoration as BoxDecoration?)?.color);
+
+      expect(
+        fills(HermesDestination.projects),
+        contains(scheme.secondaryContainer),
+      );
+      expect(
+        fills(HermesDestination.home),
+        isNot(contains(scheme.secondaryContainer)),
+      );
+    });
+
+    testWidgets('a narrow window compacts the bar to icons with tooltips', (
+      tester,
+    ) async {
+      await _pumpShell(tester, size: const Size(360, 720), onNewChat: () {});
+      final bar = tester.getRect(find.byKey(kHermesNavBarKey));
+
+      expect(bar.height, 64);
+      expect(
+        find.descendant(
+          of: find.byKey(kHermesNavBarKey),
+          matching: find.text('Projects'),
+        ),
+        findsNothing,
+      );
+      expect(find.byTooltip('Projects'), findsOneWidget);
+
+      await tester.tap(_dest(HermesDestination.projects));
+      await tester.pumpAndSettle();
+      expect(find.text('pane:projects'), findsOneWidget);
+    });
+
+    for (final width in const [320.0, 360.0]) {
+      testWidgets('no overflow at ${width}dp with 200% text', (tester) async {
+        await _pumpShell(
+          tester,
+          size: Size(width, 720),
+          textScale: 2.0,
+          onNewChat: () {},
+          badges: const {
+            HermesDestination.home: 3,
+            HermesDestination.activity: 250,
+          },
+        );
+
+        expect(tester.takeException(), isNull);
+        final bar = tester.getRect(find.byKey(kHermesNavBarKey));
+        final button = tester.getRect(find.byKey(_newChatKey));
+        expect(bar.left, greaterThanOrEqualTo(12));
+        expect(button.right, lessThanOrEqualTo(width - 12));
+      });
+    }
+
+    testWidgets('every locale fits the cover bar without overflow', (
+      tester,
+    ) async {
+      // The app's largest text-size preference (1.30x) on the cover screen:
+      // every locale either fits its labels on one line inside its item
+      // (narrowing on the wdth axis if needed) or falls back to icons.
+      for (final locale in AppLocalizations.supportedLocales) {
+        await _pumpShell(
+          tester,
+          textScale: 1.3,
+          locale: locale,
+          onNewChat: () {},
+        );
+        expect(tester.takeException(), isNull, reason: '$locale');
+        final l10n = await AppLocalizations.delegate.load(locale);
+        for (final destination in HermesDestination.values) {
+          final label = destination.label(l10n);
+          final text = find.descendant(
+            of: find.byKey(kHermesNavBarKey),
+            matching: find.text(label),
+          );
+          if (text.evaluate().isEmpty) continue;
+          final para = tester.renderObject<RenderParagraph>(text);
+          expect(para.didExceedMaxLines, isFalse, reason: '$locale "$label"');
+          expect(
+            tester.getSize(text).width,
+            lessThanOrEqualTo(tester.getSize(_dest(destination)).width),
+            reason: '$locale "$label" must fit its destination',
+          );
+          if (locale.languageCode == 'en') {
+            expect(para.text.style!.fontVariations, isNull);
+          }
+        }
+      }
     });
 
     testWidgets(
-      'every locale keeps bar labels on one line at both breakpoints',
+      'bar labels honour the app text-size preference within the clamp',
       (tester) async {
-        // The app's largest text-size preference (1.30x) at the narrowest
-        // supported widths: every shipped label must render one line and fit
-        // inside its destination, measured in the real Google Sans Flex.
-        final narrowed = <String>{};
-        for (final locale in AppLocalizations.supportedLocales) {
-          for (final width in const [320.0, 360.0]) {
-            await _pumpShell(
-              tester,
-              size: Size(width, 720),
-              textScale: 1.3,
-              locale: locale,
-            );
-            final l10n = await AppLocalizations.delegate.load(locale);
-            for (final destination in HermesDestination.values) {
-              final label = destination.label(l10n);
-              // Measure the rendered paragraph, not the reserved label slot:
-              // count distinct line tops of the selection boxes (a wrapped
-              // label yields one top per line).
-              final para = tester.renderObject<RenderParagraph>(
-                find
-                    .descendant(
-                      of: find.byType(NavigationBar),
-                      matching: find.text(label),
-                    )
-                    .first,
-              );
-              final variations = para.text.style!.fontVariations;
-              if (variations != null) {
-                narrowed.add('$locale@$width');
-                expect(
-                  variations.firstWhere((v) => v.axis == 'wdth').value,
-                  lessThan(100),
-                );
-                // The explicit list keeps the label's weight on the wght axis.
-                expect(
-                  variations.firstWhere((v) => v.axis == 'wght').value,
-                  para.text.style!.fontWeight!.value,
-                );
-              }
-              if (locale.languageCode == 'en') {
-                // English already fits: no narrowing.
-                expect(variations, isNull, reason: '$locale "$label"');
-              }
-              final boxes = para.getBoxesForSelection(
-                TextSelection(baseOffset: 0, extentOffset: label.length),
-              );
-              final lineTops = boxes.map((b) => b.top.round()).toSet();
-              expect(
-                lineTops.length,
-                1,
-                reason: '$locale @${width}dp: "$label" must render one line',
-              );
-              final textWidth = boxes.last.right - boxes.first.left;
-              expect(
-                textWidth,
-                lessThanOrEqualTo(width / 5),
-                reason:
-                    '$locale @${width}dp: "$label" must fit its destination',
-              );
-            }
-          }
-        }
-        // French "Discussions" only fits by narrowing the width axis.
-        expect(narrowed, containsAll(['fr@320.0', 'fr@360.0']));
-      },
-    );
-
-    testWidgets(
-      'bar labels honour the app text-size preference within the built-in clamp',
-      (tester) async {
-        await _pumpShell(
-          tester,
-          size: const Size(360, 720),
-          textScale: 1.0,
-          locale: const Locale('ja'),
-        );
+        await _pumpShell(tester, textScale: 1.0, locale: const Locale('ja'));
         final at1x = tester.getSize(find.text('チャット')).height;
 
-        await _pumpShell(
-          tester,
-          size: const Size(360, 720),
-          textScale: 1.3,
-          locale: const Locale('ja'),
-        );
+        await _pumpShell(tester, textScale: 1.3, locale: const Locale('ja'));
         final at13x = tester.getSize(find.text('チャット')).height;
-
-        // The preference must actually scale the label (not be ignored)…
         expect(at13x, greaterThan(at1x));
-        // …while the label stays a single line at the clamp.
-        expect(at13x, lessThan(20));
 
-        // Beyond the clamp the label must not grow further (still one line).
-        await _pumpShell(
-          tester,
-          size: const Size(360, 720),
-          textScale: 1.8,
-          locale: const Locale('ja'),
-        );
-        expect(tester.getSize(find.text('チャット')).height, lessThan(20));
+        await _pumpShell(tester, textScale: 1.8, locale: const Locale('ja'));
+        expect(tester.getSize(find.text('チャット')).height, at13x);
       },
     );
 
@@ -371,7 +437,7 @@ void main() {
       await _pumpShell(tester, brightness: Brightness.light);
 
       expect(tester.takeException(), isNull);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byKey(kHermesNavBarKey), findsOneWidget);
     });
 
     testWidgets('destination labels are exposed to screen readers', (
@@ -387,6 +453,210 @@ void main() {
               '${destination.label(l10n)} must be reachable by screen reader',
         );
       }
+    });
+
+    for (final (form, size) in [
+      ('bar', const Size(412, 892)),
+      ('compact bar', const Size(360, 720)),
+      ('rail', const Size(884, 1000)),
+    ]) {
+      testWidgets('$form: each destination reads name, badge, tab n of 5', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        await _pumpShell(
+          tester,
+          size: size,
+          initial: HermesDestination.chats,
+          badges: const {HermesDestination.activity: 1},
+        );
+
+        expect(
+          tester.getSemantics(_dest(HermesDestination.activity)),
+          isSemantics(
+            label: 'Activity\n1\nTab 4 of 5',
+            isButton: true,
+            isSelected: false,
+            hasSelectedState: true,
+            hasTapAction: true,
+          ),
+        );
+        expect(
+          tester.getSemantics(_dest(HermesDestination.chats)),
+          isSemantics(
+            label: 'Chats\nTab 2 of 5',
+            isSelected: true,
+            hasTapAction: true,
+          ),
+        );
+        handle.dispose();
+      });
+    }
+
+    testWidgets('badges show in the rail too', (tester) async {
+      await _pumpShell(
+        tester,
+        size: const Size(884, 1000),
+        badges: const {
+          HermesDestination.home: 3,
+          HermesDestination.activity: 250,
+        },
+      );
+
+      expect(find.text('3'), findsOneWidget);
+      expect(find.text('99+'), findsOneWidget);
+    });
+
+    testWidgets('the bar hides while the keyboard is open', (tester) async {
+      await _pumpShell(tester, onNewChat: () {});
+      expect(find.byKey(kHermesNavBarKey), findsOneWidget);
+
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pumpAndSettle();
+      expect(find.byKey(kHermesNavBarKey), findsNothing);
+      expect(find.byKey(_newChatKey), findsNothing);
+
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(find.byKey(kHermesNavBarKey), findsOneWidget);
+    });
+
+    testWidgets('panes see the dock in their bottom padding', (tester) async {
+      final padding = <double>[];
+      await _pumpShell(
+        tester,
+        onNewChat: () {},
+        builder: (_, destination) => Builder(
+          builder: (context) {
+            padding.add(MediaQuery.paddingOf(context).bottom);
+            return const SizedBox.expand();
+          },
+        ),
+      );
+
+      // 72dp bar + 16dp gap, so a list's end clears the bar.
+      expect(padding.last, 72 + 16);
+      // Content runs under the bar (extendBody).
+      expect(tester.getRect(find.byType(IndexedStack)).bottom, 892);
+    });
+
+    testWidgets('the new-chat button is on every destination', (tester) async {
+      var started = 0;
+      await _pumpShell(tester, onNewChat: () => started++);
+
+      for (final destination in HermesDestination.values) {
+        await tester.tap(_dest(destination));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(_newChatKey),
+          findsOneWidget,
+          reason: destination.name,
+        );
+        await tester.tap(find.byKey(_newChatKey));
+        await tester.pump();
+      }
+      expect(started, HermesDestination.values.length);
+      expect(find.byTooltip('New chat'), findsOneWidget);
+      final fab = tester.widget<FloatingActionButton>(find.byKey(_newChatKey));
+      final scheme = Theme.of(
+        tester.element(find.byKey(_newChatKey)),
+      ).colorScheme;
+      expect(fab.backgroundColor, scheme.tertiaryContainer);
+    });
+
+    testWidgets('the docked button never covers a destination', (tester) async {
+      await _pumpShell(tester, onNewChat: () {});
+
+      await tester.tap(_dest(HermesDestination.more));
+      await tester.pumpAndSettle();
+
+      expect(find.text('pane:more'), findsOneWidget);
+    });
+
+    testWidgets('no new-chat button is drawn by default', (tester) async {
+      await _pumpShell(tester);
+      expect(find.byType(FloatingActionButton), findsNothing);
+
+      await _pumpShell(tester, size: const Size(884, 1000));
+      expect(find.text('New chat'), findsNothing);
+    });
+
+    testWidgets('the rail starts expanded with New chat at the top', (
+      tester,
+    ) async {
+      var started = 0;
+      await _pumpShell(
+        tester,
+        size: const Size(884, 1000),
+        onNewChat: () => started++,
+      );
+
+      expect(tester.getSize(find.byKey(kHermesNavRailKey)).width, 220);
+      expect(find.byTooltip('Collapse navigation'), findsOneWidget);
+      final button = tester.getRect(find.byKey(_newChatKey));
+      expect(button.height, 56);
+      expect(
+        button.bottom,
+        lessThan(tester.getRect(_dest(HermesDestination.home)).top),
+      );
+      await tester.tap(find.byKey(_newChatKey));
+      expect(started, 1);
+    });
+
+    testWidgets('collapsing the rail is remembered on the device', (
+      tester,
+    ) async {
+      await _pumpShell(tester, size: const Size(884, 1000));
+
+      await tester.tap(find.byKey(kHermesNavRailMenuKey));
+      await tester.pumpAndSettle();
+
+      expect(tester.getSize(find.byKey(kHermesNavRailKey)).width, 96);
+      expect(find.byTooltip('Expand navigation'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      final preferences = await SharedPreferences.getInstance();
+      expect(preferences.getBool(NavRailPreferences.expandedKey), isFalse);
+
+      // A new start reads the stored choice.
+      navRailExpanded.value = true;
+      expect(NavRailPreferences(preferences).read(), isFalse);
+      await _pumpShell(tester, size: const Size(884, 1000));
+      expect(tester.getSize(find.byKey(kHermesNavRailKey)).width, 96);
+
+      await tester.tap(_dest(HermesDestination.projects));
+      await tester.pumpAndSettle();
+      expect(find.text('pane:projects'), findsOneWidget);
+    });
+
+    testWidgets('reduced motion collapses the rail on the next frame', (
+      tester,
+    ) async {
+      await _pumpShell(
+        tester,
+        size: const Size(884, 1000),
+        disableAnimations: true,
+      );
+
+      await tester.tap(find.byKey(kHermesNavRailMenuKey));
+      await tester.pump();
+
+      expect(tester.getSize(find.byKey(kHermesNavRailKey)).width, 96);
+    });
+
+    testWidgets('the rail survives a short window and large text', (
+      tester,
+    ) async {
+      await _pumpShell(
+        tester,
+        size: const Size(760, 420),
+        textScale: 2.0,
+        onNewChat: () {},
+      );
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byKey(kHermesNavRailMenuKey));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     });
 
     // Owner decision (openspec phosphor-icons): Phosphor glyphs, regular
@@ -443,7 +713,7 @@ void main() {
       tester,
     ) async {
       await _pumpShell(tester);
-      final bar = find.byType(NavigationBar);
+      final bar = find.byKey(kHermesNavBarKey);
       expectNavGlyphs(tester, bar, HermesDestination.home);
 
       await tester.tap(find.text(HermesDestination.chats.label(l10n)));
@@ -459,7 +729,7 @@ void main() {
       );
       expectNavGlyphs(
         tester,
-        find.byType(NavigationRail),
+        find.byKey(kHermesNavRailKey),
         HermesDestination.projects,
       );
     });
@@ -473,66 +743,6 @@ void main() {
         expect(find.bySemanticsLabel(RegExp('^$label')), findsOneWidget);
       }
       handle.dispose();
-    });
-
-    testWidgets('a floating action button never covers the navigation bar', (
-      tester,
-    ) async {
-      // The shell owns the bottom bar, so it must own the FAB too: one placed
-      // by an outer Scaffold sits over the last destination and swallows its
-      // taps.
-      await _pumpShell(
-        tester,
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () {},
-          label: const Text('New'),
-        ),
-      );
-
-      await tester.tap(find.text(HermesDestination.more.label(l10n)));
-      await tester.pumpAndSettle();
-
-      expect(find.text('pane:more'), findsOneWidget);
-    });
-
-    testWidgets('a floating action button is drawn when supplied', (
-      tester,
-    ) async {
-      await _pumpShell(
-        tester,
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () {},
-          label: const Text('New'),
-        ),
-      );
-
-      expect(find.byType(FloatingActionButton), findsOneWidget);
-    });
-
-    testWidgets('no floating action button is drawn by default', (
-      tester,
-    ) async {
-      await _pumpShell(tester);
-
-      expect(find.byType(FloatingActionButton), findsNothing);
-    });
-
-    testWidgets('the rail also accepts a floating action button', (
-      tester,
-    ) async {
-      await _pumpShell(
-        tester,
-        size: const Size(900, 700),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () {},
-          label: const Text('New'),
-        ),
-      );
-
-      expect(find.byType(FloatingActionButton), findsOneWidget);
-      await tester.tap(find.text(HermesDestination.more.label(l10n)));
-      await tester.pumpAndSettle();
-      expect(find.text('pane:more'), findsOneWidget);
     });
   });
 }

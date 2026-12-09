@@ -23,6 +23,7 @@ import 'package:hermes_android/core/utils/home_turn_signals.dart';
 import 'package:hermes_android/core/utils/new_chat_options.dart';
 import 'package:hermes_android/core/widgets/activity_pane.dart';
 import 'package:hermes_android/core/widgets/hermes_components.dart';
+import 'package:hermes_android/core/widgets/hermes_navigation.dart';
 import 'package:hermes_android/core/widgets/hermes_shell.dart';
 import 'package:hermes_android/core/widgets/home_pane.dart';
 import 'package:hermes_android/core/widgets/more_pane.dart';
@@ -203,7 +204,9 @@ Future<void> _pump(
   AndroidSharePayload? initialSharedPayload,
   bool initialQuickChat = false,
   SharedAttachmentPreparer? sharedAttachmentPreparer,
-  Size size = const Size(400, 800),
+  // Wide enough for the floating bar to keep its labels in the test font
+  // (Ahem, 1em squares); narrower windows compact it to icons.
+  Size size = const Size(640, 800),
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -1244,7 +1247,7 @@ void main() {
       connection: _connection(desktopGatewayUrl: 'https://host:8642'),
       repository: await _repository([]),
       openedDashboards: opened,
-      size: const Size(400, 1600),
+      size: const Size(640, 1600),
     );
     await settle(tester);
 
@@ -1339,7 +1342,9 @@ void main() {
     );
     await settle(tester);
 
-    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byKey(kHermesNavRailKey), findsOneWidget);
+    // The new-chat button moves to the top of the rail.
+    expect(find.byKey(kWorkspaceNewChatButtonKey), findsOneWidget);
   });
 
   testWidgets('disposing the screen does not leak the repository stream', (
@@ -1523,7 +1528,9 @@ void main() {
   });
 
   group('the global New button', () {
-    testWidgets('is offered on Home and Chats', (tester) async {
+    testWidgets('is offered on every destination', (tester) async {
+      // The button is docked beside the floating bar on every destination
+      // (openspec expressive-navigation EN4), so the bar never re-centres.
       await _pump(
         tester,
         connection: _connection(desktopGatewayUrl: 'https://host:8642'),
@@ -1533,16 +1540,18 @@ void main() {
       await settle(tester);
 
       expect(find.byKey(kWorkspaceNewChatButtonKey), findsOneWidget);
-
-      await tester.tap(find.text(HermesDestination.chats.label(l10n)).last);
-      await settle(tester);
-
-      expect(find.byKey(kWorkspaceNewChatButtonKey), findsOneWidget);
+      for (final destination in HermesDestination.values) {
+        await tester.tap(find.byKey(HermesShell.destinationKey(destination)));
+        await settle(tester);
+        expect(
+          find.byKey(kWorkspaceNewChatButtonKey),
+          findsOneWidget,
+          reason: destination.name,
+        );
+      }
     });
 
-    testWidgets('is not offered on the other destinations', (tester) async {
-      // New is a Home and Chats affordance. Leaving it floating over Projects
-      // or More would make it ambiguous what it would create.
+    testWidgets('opens the new-chat sheet from Projects too', (tester) async {
       await _pump(
         tester,
         connection: _connection(desktopGatewayUrl: 'https://host:8642'),
@@ -1551,15 +1560,16 @@ void main() {
       );
       await settle(tester);
 
-      await tester.tap(find.text(HermesDestination.more.label(l10n)).last);
+      await tester.tap(
+        find.byKey(HermesShell.destinationKey(HermesDestination.projects)),
+      );
+      await settle(tester);
+      await tester.tap(find.byKey(kWorkspaceNewChatButtonKey));
       await settle(tester);
 
-      expect(find.byKey(kWorkspaceNewChatButtonKey), findsNothing);
-
-      await tester.tap(find.text(HermesDestination.projects.label(l10n)).last);
-      await settle(tester);
-
-      expect(find.byKey(kWorkspaceNewChatButtonKey), findsNothing);
+      for (final mode in NewChatMode.values) {
+        expect(find.text(mode.label(l10n)), findsOneWidget);
+      }
     });
 
     testWidgets('offers both validated modes with their explanations', (
