@@ -162,6 +162,87 @@ void main() {
     expect(gateway.live.length, lessThanOrEqualTo(clients.length));
   });
 
+  // hmy-o2dr: on 2026-12-09 the Fold8 minted tickets at hundreds per
+  // second against a HEALTHY gateway. Every open succeeded, so backoff never
+  // engaged, and the app ended up holding one core and 2.3 GB of live
+  // sockets. Successful opens are bounded too.
+  test('many owners opening at once on a healthy gateway are paced', () async {
+    final gateway = await _StormFakeGateway.start()
+      ..broken = false;
+    addTearDown(gateway.stop);
+    final clients = [
+      for (var i = 0; i < 12; i++)
+        DesktopGatewayClient.fromConnection(_connection(gateway, id: 'p$i')),
+    ];
+    for (final client in clients) {
+      addTearDown(client.close);
+    }
+
+    final started = DateTime.now();
+    final opens = [
+      for (final client in clients) client.ensureSession('mob-pace'),
+    ];
+    await Future<void>.delayed(const Duration(seconds: 1));
+    final firstSecond = gateway.mintTimes
+        .where((t) => t.difference(started) < const Duration(seconds: 1))
+        .length;
+    // Opens start at least 250 ms apart: about five in the first second,
+    // never all twelve at once.
+    expect(firstSecond, lessThanOrEqualTo(6));
+    // Every owner still gets its socket, in turn.
+    await Future.wait(opens).timeout(const Duration(seconds: 10));
+    expect(gateway.live, hasLength(clients.length));
+    expect(gateway.mintTimes, hasLength(clients.length));
+  });
+
+  group('with a small live-socket cap', () {
+    setUp(() {
+      GatewayReconnectGate.policy = GatewayReconnectPolicy(
+        minOpenSpacing: Duration.zero,
+        maxLiveSockets: 4,
+      );
+    });
+
+    test('an app leaking sockets keeps at most the cap alive', () async {
+      final gateway = await _StormFakeGateway.start()
+        ..broken = false;
+      addTearDown(gateway.stop);
+      final gate = GatewayReconnectGate.forEndpoint(
+        'http://127.0.0.1:${gateway.port}',
+      );
+      // Owners that open a socket and are never closed: the leak shape of
+      // hmy-ke0f, where thousands stayed up answering heartbeats.
+      final leaked = [
+        for (var i = 0; i < 10; i++)
+          DesktopGatewayClient.fromConnection(_connection(gateway, id: 'l$i')),
+      ];
+      for (final client in leaked) {
+        addTearDown(client.close);
+        await client.ensureSession('mob-leak');
+      }
+      await _waitFor(() => gateway.live.length <= 4);
+      expect(gate.liveSockets, 4);
+      expect(gateway.mintTimes, hasLength(10));
+    });
+
+    test('the cap closes the oldest socket, not the newest', () async {
+      final gateway = await _StormFakeGateway.start()
+        ..broken = false;
+      addTearDown(gateway.stop);
+      final clients = [
+        for (var i = 0; i < 5; i++)
+          DesktopGatewayClient.fromConnection(_connection(gateway, id: 'o$i')),
+      ];
+      for (final client in clients) {
+        addTearDown(client.close);
+        await client.ensureSession('mob-old');
+      }
+      // The newest owner is still served on its socket.
+      await clients.last.ensureSession('mob-old');
+      expect(gateway.upgradeCount, 5);
+    });
+  });
+
   group('with a fast policy', () {
     setUp(() {
       GatewayReconnectGate.policy = GatewayReconnectPolicy(
@@ -282,6 +363,7 @@ class _StormFakeGateway {
 
   final HttpServer _server;
   final List<DateTime> upgradeTimes = [];
+  final List<DateTime> mintTimes = [];
 
   int get port => _server.port;
   int get upgradeCount => upgradeTimes.length;
@@ -301,6 +383,7 @@ class _StormFakeGateway {
       }
       if (httpReq.method == 'POST' &&
           httpReq.uri.path == '/api/auth/ws-ticket') {
+        gw.mintTimes.add(DateTime.now());
         httpReq.response
           ..statusCode = 200
           ..headers.contentType = ContentType.json

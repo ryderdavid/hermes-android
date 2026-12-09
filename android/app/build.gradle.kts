@@ -1,4 +1,4 @@
-import com.android.build.gradle.internal.api.ApkVariantOutputImpl
+import com.android.build.api.variant.FilterConfiguration
 import java.io.FileInputStream
 import java.util.Properties
 
@@ -103,15 +103,21 @@ flutter {
 
 // F-Droid ABI split: version codes are derived per ABI as base * 10 + abiCode,
 // with armeabi-v7a < arm64-v8a < x86_64 as required by fdroiddata.
+// Set in onVariants: Flutter 3.50's plugin sets each split output to
+// ABI * 1000 + base there, and a block in the app's script runs after it and
+// wins. The old applicationVariants override multiplied Flutter's already
+// offset code (42852 instead of 22852).
 val abiCodes = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86_64" to 3)
-android.applicationVariants.configureEach {
-    val variant = this
-    variant.outputs.forEach { output ->
-        val abiVersionCode =
-            abiCodes[output.filters.find { it.filterType == "ABI" }?.identifier]
-        if (abiVersionCode != null) {
-            (output as ApkVariantOutputImpl).versionCodeOverride =
-                variant.versionCode * 10 + abiVersionCode
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val abi = output.filters
+                .find { it.filterType == FilterConfiguration.FilterType.ABI }
+                ?.identifier
+            val abiVersionCode = abiCodes[abi]
+            if (abiVersionCode != null) {
+                output.versionCode.set(flutter.versionCode * 10 + abiVersionCode)
+            }
         }
     }
 }

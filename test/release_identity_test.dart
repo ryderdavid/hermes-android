@@ -3,33 +3,28 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test(
-    'Build 2.1.31-you.113 has the exact release identity and an upgrade-safe code',
-    () {
-      final pubspec = File('pubspec.yaml').readAsStringSync();
-      final match = RegExp(
-        r'^version:\s*([^\s+]+)\+(\d+)\s*$',
-        multiLine: true,
-      ).firstMatch(pubspec);
+  test('Build 2.1.31-you.113 has the exact release identity and an upgrade-safe code', () {
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    final match = RegExp(
+      r'^version:\s*([^\s+]+)\+(\d+)\s*$',
+      multiLine: true,
+    ).firstMatch(pubspec);
 
-      expect(match, isNotNull);
-      // The fork appends -you.<n> to the upstream version it is based on.
-      expect(match!.group(1), '2.1.31-you.113');
-      expect(int.parse(match.group(2)!), 2285);
-      expect(int.parse(match.group(2)!), greaterThan(2265));
-      // F-Droid ABI split: packaged arm64 code is base * 10 + ABI code.
-      expect(int.parse(match.group(2)!) * 10 + 2, 22852);
-    },
-  );
+    expect(match, isNotNull);
+    // The fork appends -you.<n> to the upstream version it is based on.
+    expect(match!.group(1), '2.1.31-you.113');
+    expect(int.parse(match.group(2)!), 2285);
+    expect(int.parse(match.group(2)!), greaterThan(2265));
+    // F-Droid ABI split: packaged arm64 code is base * 10 + ABI code.
+    expect(int.parse(match.group(2)!) * 10 + 2, 22852);
+  });
 
   test('Gradle and CI enforce the accepted APK upgrade floor', () {
     final gradle = File('android/app/build.gradle.kts').readAsStringSync();
-    final releaseWorkflow = File(
-      '.github/workflows/release.yml',
-    ).readAsStringSync();
-    final qualityWorkflow = File(
-      '.github/workflows/pr-quality.yml',
-    ).readAsStringSync();
+    final releaseWorkflow = File('.github/workflows/release.yml')
+        .readAsStringSync();
+    final qualityWorkflow = File('.github/workflows/pr-quality.yml')
+        .readAsStringSync();
 
     expect(gradle, contains('minimumInstalledVersionCode = 2127'));
     expect(
@@ -41,7 +36,8 @@ void main() {
       gradle,
       contains('mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86_64" to 3)'),
     );
-    expect(gradle, contains('variant.versionCode * 10 + abiVersionCode'));
+    expect(gradle, contains('flutter.versionCode * 10 + abiVersionCode'));
+    expect(gradle, contains('androidComponents'));
     expect(releaseWorkflow, contains("MINIMUM_INSTALLED_VERSION_CODE: '2127'"));
     expect(releaseWorkflow, contains("REQUIRED_BASE_VERSION_CODE: '2173'"));
     expect(releaseWorkflow, contains("ARM64_ABI_CODE: '2'"));

@@ -25,13 +25,18 @@ import '../surfaces/surface_wire.dart';
 import 'thread_wire.dart';
 import 'ws_client.dart';
 
-typedef DesktopAsyncEventCallback =
-    void Function(String mobileSessionId, StreamEvent event);
+typedef DesktopAsyncEventCallback = void Function(
+  String mobileSessionId,
+  StreamEvent event,
+);
 typedef DesktopAsyncEventSessionPredicate = bool Function(String sessionId);
-typedef DesktopRunningTurnCallback =
-    void Function(String mobileSessionId, String partialText);
-typedef DesktopConnectionCallback =
-    void Function(DesktopConnectionState connectionState);
+typedef DesktopRunningTurnCallback = void Function(
+  String mobileSessionId,
+  String partialText,
+);
+typedef DesktopConnectionCallback = void Function(
+  DesktopConnectionState connectionState,
+);
 
 enum DesktopConnectionState {
   disconnected,
@@ -642,6 +647,9 @@ class DesktopGatewayClient {
           client.close();
           throw StateError('DesktopGatewayClient is closed.');
         }
+        // Counted until it drops or closes (see _watchSocketHealth); the
+        // gate closes the oldest past its live cap.
+        if (client.isConnected) _gate.trackLive(client, client.close);
         return client;
       } catch (_) {
         if (!_closed) _gate.recordFailure(round);
@@ -670,6 +678,7 @@ class DesktopGatewayClient {
         settling?.cancel();
         settling = null;
         _ownedSockets.remove(client);
+        _gate.untrackLive(client);
         if (young && !client.closedByClient) _gate.recordFailure(round);
       }
       inherited?.call(connected);
