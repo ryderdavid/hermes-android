@@ -6,11 +6,13 @@
 /// project card in [ProjectsPane] had nowhere to go. This screen is that
 /// destination.
 ///
-/// Layout (hmy-1um, approved prototype `hermes-project-detail-v1`): a small
-/// project-identity app bar (Back, project mark and name, overflow actions),
-/// a roomy title per destination, and a short bottom bar of five stable,
-/// labelled destinations. There are no top tabs: the bottom bar is the only
-/// navigation, so the screen never stacks two nav systems.
+/// Layout (hmy-1um, reframed by app-shell-polish hmy-oed6.6): one app bar in
+/// the shared header pattern (Back, the project name as an emphasized title,
+/// then the selected destination's own actions, Board and the overflow
+/// menu), with no second title in the body, and five stable, labelled
+/// destinations: a bottom bar below 720dp, a full-height navigation rail on
+/// the leading edge at 720dp and over. There are no top tabs, so the screen
+/// never stacks two nav systems.
 ///
 /// Two decisions are worth stating because they are easy to get wrong later:
 ///
@@ -46,6 +48,7 @@ import '../services/projects_repository.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/relative_time.dart';
 import 'hermes_components.dart';
+import 'hermes_shell.dart' show HermesShell;
 
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'approval_notice.dart';
@@ -68,10 +71,11 @@ const kProjectSearchToggleKey = Key('project-detail-search-toggle');
 const kProjectFilterButtonKey = Key('project-detail-filter');
 const kProjectShowAllKey = Key('project-detail-show-all');
 const kProjectNavigationBarKey = Key('project-detail-navigation');
-const kProjectDestinationTitleKey = Key('project-detail-destination-title');
+const kProjectNavigationRailKey = Key('project-detail-rail');
+const kProjectTitleKey = Key('project-detail-title');
 const kProjectFolderPathKey = Key('project-detail-folder-path');
 
-/// The project's bottom-bar destinations, in bar order.
+/// The project's destinations, in bar (and rail) order.
 ///
 /// This is the single place a destination is declared: its label, icons and
 /// test key live here, and [_ProjectDetailScreenState] switches over the
@@ -83,14 +87,16 @@ enum ProjectDestination {
   overview(HermesIcons.dashboard, HermesIcons.dashboardFill),
   files(HermesIcons.folder, HermesIcons.folderFill),
   assets(HermesIcons.photoLibrary, HermesIcons.photoLibraryFill),
-  activity(HermesIcons.timeline, HermesIcons.timelineFill);
+  // The main Activity tab's glyph pair (HermesDestination.activity), so
+  // the same idea never wears two icons.
+  activity(HermesIcons.bolt, HermesIcons.boltFill);
 
   const ProjectDestination(this.icon, this.selectedIcon);
 
   final IconData icon;
   final IconData selectedIcon;
 
-  /// Key of this destination's bottom-bar item.
+  /// Key of this destination's bottom-bar or rail item.
   Key get navKey => Key('project-destination-$name');
 
   String label(AppLocalizations l10n) => switch (this) {
@@ -611,12 +617,44 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
   Widget build(BuildContext context) {
     final view = _view;
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final showNavigation = !_isWholeScreenState(view) && !keyboardOpen;
+    final wholeScreen = _isWholeScreenState(view);
+    final useRail =
+        MediaQuery.sizeOf(context).width >= HermesShell.railBreakpoint;
+    final showBar = !useRail && !wholeScreen && !keyboardOpen;
+    final showRail = useRail && !wholeScreen;
     final showNewChat =
         widget.onNewChat != null &&
         _destination == ProjectDestination.chats &&
         !keyboardOpen;
     final searchVisible = _searchVisible(view);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+
+    final page = Scaffold(
+      appBar: _buildAppBar(context, view),
+      body: HeaderNoticeArea(
+        child: SafeArea(
+          top: false,
+          // Beside the rail nothing at the bottom backs the gesture area, so
+          // the content clears it itself.
+          bottom: useRail,
+          child: _buildBody(view),
+        ),
+      ),
+      bottomNavigationBar: useRail || keyboardOpen
+          ? null
+          : _buildBottomChrome(context, showNavigation: showBar),
+      floatingActionButton: showNewChat
+          ? FloatingActionButton.extended(
+              key: kProjectNewChatButtonKey,
+              onPressed: () async {
+                await widget.onNewChat?.call();
+                if (mounted) await _load(refresh: true);
+              },
+              icon: const Icon(HermesIcons.add),
+              label: Text(context.l10n.new_chat_2),
+            )
+          : null,
+    );
 
     return PopScope(
       // System Back closes a visible search before it leaves the project; a
@@ -625,30 +663,101 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && _searchVisible(_view)) _closeSearch();
       },
-      child: Scaffold(
-        appBar: _buildAppBar(context),
-        body: HeaderNoticeArea(
-          child: SafeArea(top: false, bottom: false, child: _buildBody(view)),
-        ),
-        bottomNavigationBar: keyboardOpen
-            ? null
-            : _buildBottomChrome(context, showNavigation: showNavigation),
-        floatingActionButton: showNewChat
-            ? FloatingActionButton.extended(
-                key: kProjectNewChatButtonKey,
-                onPressed: () async {
-                  await widget.onNewChat?.call();
-                  if (mounted) await _load(refresh: true);
-                },
-                icon: const Icon(HermesIcons.add),
-                label: Text(context.l10n.new_chat_2),
-              )
-            : null,
+      // One stable tree at every width, so crossing the rail breakpoint (a
+      // fold opening) keeps the page and every destination's state.
+      child: Row(
+        children: [
+          if (showRail) ...[
+            _buildRail(context),
+            VerticalDivider(width: 1, color: HermesTokens.of(context).border),
+          ],
+          Expanded(
+            key: const ValueKey('project-page'),
+            // The rail already clears the leading cutout and system bar.
+            child: MediaQuery.removePadding(
+              context: context,
+              removeLeft: showRail && !rtl,
+              removeRight: showRail && rtl,
+              child: page,
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
+  /// The unfolded navigation: a full-height rail on the leading edge, styled
+  /// by `hermesTheme`'s rail theme like the main shell's. It scrolls rather
+  /// than overflowing in a short landscape window.
+  Widget _buildRail(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: IntrinsicHeight(
+            child: NavigationRail(
+              key: kProjectNavigationRailKey,
+              selectedIndex: _destination.index,
+              onDestinationSelected: (index) =>
+                  _selectDestination(ProjectDestination.values[index]),
+              labelType: NavigationRailLabelType.all,
+              destinations: [
+                for (final destination in ProjectDestination.values)
+                  NavigationRailDestination(
+                    icon: Icon(destination.icon, key: destination.navKey),
+                    selectedIcon: Icon(
+                      destination.selectedIcon,
+                      key: destination.navKey,
+                    ),
+                    label: Text(destination.label(context.l10n)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The selected destination's own app-bar actions. Only Chats has any:
+  /// search and filter, and only while there is something to search, so an
+  /// empty project keeps its honest "No chats yet".
+  List<Widget> _destinationActions(
+    BuildContext context,
+    ProjectSessionsView? view,
+  ) {
+    if (_destination != ProjectDestination.chats ||
+        _loading ||
+        view == null ||
+        _isWholeScreenState(view) ||
+        view.sessions.isEmpty) {
+      return const [];
+    }
+    return [
+      IconButton(
+        key: kProjectSearchToggleKey,
+        tooltip: _searchOpen
+            ? context.l10n.project_close_search
+            : context.l10n.search_chats,
+        isSelected: _searchOpen,
+        onPressed: _searchOpen ? _closeSearch : _openSearch,
+        icon: const Icon(HermesIcons.search),
+        selectedIcon: const Icon(HermesIcons.close),
+      ),
+      IconButton(
+        key: kProjectFilterButtonKey,
+        tooltip: context.l10n.project_filter_chats,
+        isSelected: _filter != WorkspaceChatsFilter.all,
+        onPressed: _chooseFilter,
+        icon: const Icon(HermesIcons.tune),
+      ),
+    ];
+  }
+
+  PreferredSizeWidget _buildAppBar(
+    BuildContext context,
+    ProjectSessionsView? view,
+  ) {
     final hasActions =
         widget.onRenameProject != null ||
         widget.onArchiveProject != null ||
@@ -672,27 +781,60 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
           : fullscreenDialog
           ? CloseButton(onPressed: _leaveProject)
           : BackButton(onPressed: _leaveProject),
-      title: Row(
-        children: [
-          // The project's expressive mark, the same shape and colour as on
-          // Home and in the Projects pane.
-          ShapeMark(
-            style: MarkStyle.forKey(_projectName),
-            icon: HermesIcons.folder,
-            size: 32,
-          ),
-          const SizedBox(width: HermesSpacing.md),
-          Flexible(
-            child: Text(
-              _projectName,
+      // The shared header pattern: the project name is the page title, in
+      // the emphasized headline style, left-aligned.
+      // Titles are already large; past 1.5x they would crowd the actions
+      // off a cover screen without reading any better.
+      title: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.5,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final style = HermesTypography.emphasized(
+              Theme.of(context).textTheme.headlineSmall!,
+            );
+            // The project's expressive mark, the same shape and colour as on
+            // Home and in the Projects pane, only when the whole name still
+            // fits beside it: the name always wins the space.
+            const markSize = 28.0;
+            final name = TextPainter(
+              text: TextSpan(text: _projectName, style: style),
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-        ],
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+            )..layout();
+            final showMark =
+                name.width + markSize + HermesSpacing.md <=
+                constraints.maxWidth;
+            name.dispose();
+            return Row(
+              children: [
+                if (showMark) ...[
+                  ShapeMark(
+                    style: MarkStyle.forKey(_projectName),
+                    icon: HermesIcons.folder,
+                    size: markSize,
+                  ),
+                  const SizedBox(width: HermesSpacing.md),
+                ],
+                Flexible(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      _projectName,
+                      key: kProjectTitleKey,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: style,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
       actions: [
+        ..._destinationActions(context, view),
         if (widget.onOpenBoard != null)
           IconButton(
             key: const Key('project-open-board'),
@@ -883,9 +1025,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     final groups = groupChatsByDate(now, filtered);
     final pad = _horizontalPadding(context);
     final filtering = _filter != WorkspaceChatsFilter.all;
-    final searchLabel = _searchOpen
-        ? context.l10n.project_close_search
-        : context.l10n.search_chats;
 
     return RefreshIndicator(
       onRefresh: () => _load(refresh: true),
@@ -895,32 +1034,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           if (view.isStale) const SliverToBoxAdapter(child: _OfflineNotice()),
-          SliverToBoxAdapter(
-            child: _DestinationHeader(
-              title: context.l10n.chats,
-              // Search and filter exist only when there is something to
-              // search. An empty project keeps its honest "No chats yet".
-              actions: [
-                if (sessions.isNotEmpty) ...[
-                  IconButton.filledTonal(
-                    key: kProjectSearchToggleKey,
-                    tooltip: searchLabel,
-                    isSelected: _searchOpen,
-                    onPressed: _searchOpen ? _closeSearch : _openSearch,
-                    icon: const Icon(HermesIcons.search),
-                    selectedIcon: const Icon(HermesIcons.close),
-                  ),
-                  IconButton.filledTonal(
-                    key: kProjectFilterButtonKey,
-                    tooltip: context.l10n.project_filter_chats,
-                    isSelected: filtering,
-                    onPressed: _chooseFilter,
-                    icon: const Icon(HermesIcons.tune),
-                  ),
-                ],
-              ],
-            ),
-          ),
+          const SliverToBoxAdapter(child: SizedBox(height: HermesSpacing.sm)),
           // Same predicate system Back reads, so the two never disagree.
           if (_showsSearchField(view))
             SliverToBoxAdapter(
@@ -1053,7 +1167,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         padding: const EdgeInsets.only(bottom: HermesSpacing.xl),
         children: [
           if (view.isStale) const _OfflineNotice(),
-          _DestinationHeader(title: context.l10n.overview),
+          const SizedBox(height: HermesSpacing.sm),
           SegmentedListGroup(
             title: context.l10n.chats,
             padding: EdgeInsets.fromLTRB(pad, 0, pad, HermesSpacing.xl),
@@ -1134,7 +1248,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         padding: const EdgeInsets.only(bottom: HermesSpacing.xl),
         children: [
           if (view.isStale) const _OfflineNotice(),
-          _DestinationHeader(title: context.l10n.files),
+          const SizedBox(height: HermesSpacing.sm),
           if (!root.hasAnyPath)
             EmptyState(
               icon: HermesIcons.folderOpen,
@@ -1224,7 +1338,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         padding: const EdgeInsets.only(bottom: HermesSpacing.xl),
         children: [
           if (view.isStale) const _OfflineNotice(),
-          _DestinationHeader(title: context.l10n.assets),
+          const SizedBox(height: HermesSpacing.sm),
           ErrorState.unsupported(
             title: context.l10n.assets_unavailable,
             message: context
@@ -1252,7 +1366,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         padding: const EdgeInsets.only(bottom: HermesSpacing.xl),
         children: [
           if (view.isStale) const _OfflineNotice(),
-          _DestinationHeader(title: context.l10n.activity),
+          const SizedBox(height: HermesSpacing.sm),
           if (sessions.isEmpty)
             EmptyState(
               icon: HermesIcons.bolt,
@@ -1289,10 +1403,6 @@ double _horizontalPadding(BuildContext context) =>
       HermesSpacing.xl,
     );
 
-/// Short landscape windows (and a phone with the keyboard up) trade the roomy
-/// title spacing for content.
-bool _isShort(BuildContext context) => MediaQuery.sizeOf(context).height < 480;
-
 /// Centres a whole-screen state, and scrolls it instead of overflowing when a
 /// short landscape window or large text makes it taller than the screen.
 class _CenteredScrollable extends StatelessWidget {
@@ -1308,58 +1418,6 @@ class _CenteredScrollable extends StatelessWidget {
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: Center(child: child),
         ),
-      ),
-    );
-  }
-}
-
-/// The roomy per-destination title, with the destination's own actions at the
-/// end of the row.
-class _DestinationHeader extends StatelessWidget {
-  final String title;
-  final List<Widget> actions;
-
-  const _DestinationHeader({required this.title, this.actions = const []});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final short = _isShort(context);
-    final pad = _horizontalPadding(context);
-    final style = short
-        ? theme.textTheme.headlineMedium
-        : theme.textTheme.displaySmall;
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        pad,
-        short ? HermesSpacing.sm : HermesSpacing.xl,
-        pad - HermesSpacing.xs,
-        short ? HermesSpacing.sm : HermesSpacing.xl,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: Semantics(
-              header: true,
-              // Titles are already large; past 1.5× they would push the
-              // content off a cover screen without reading any better.
-              child: MediaQuery.withClampedTextScaling(
-                maxScaleFactor: 1.5,
-                child: Text(
-                  title,
-                  key: kProjectDestinationTitleKey,
-                  style: style?.copyWith(color: theme.colorScheme.onSurface),
-                ),
-              ),
-            ),
-          ),
-          for (final action in actions) ...[
-            const SizedBox(width: HermesSpacing.xs),
-            action,
-          ],
-        ],
       ),
     );
   }
@@ -1813,13 +1871,27 @@ class _SessionCard extends StatelessWidget {
               ],
             ),
           ),
+          // The same overflow menu as a row on the main Chats list; Move is
+          // one of its items rather than a one-off trailing icon.
           if (onMove != null) ...[
             const SizedBox(width: HermesSpacing.xs),
-            IconButton(
-              key: Key('move-session-${session.id}'),
-              tooltip: context.l10n.move_conversation,
-              onPressed: onMove,
-              icon: const Icon(HermesIcons.driveFileMove, size: 20),
+            PopupMenuButton<String>(
+              key: Key('session-actions-${session.id}'),
+              icon: const Icon(HermesIcons.moreVert),
+              tooltip: context.l10n.chat_actions,
+              onSelected: (action) {
+                switch (action) {
+                  case 'move':
+                    onMove!();
+                }
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  key: Key('move-session-${session.id}'),
+                  value: 'move',
+                  child: Text(context.l10n.move_to_project),
+                ),
+              ],
             ),
           ],
         ],

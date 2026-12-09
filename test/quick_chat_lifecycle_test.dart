@@ -128,6 +128,17 @@ Future<void> _pumpWorkspace(
   await tester.pumpAndSettle();
 }
 
+/// Opens the new-chat chooser from the Chats header, its only home now that
+/// Home's composer starts a Quick chat directly (app-shell-polish).
+Future<void> _tapNew(WidgetTester tester) async {
+  final chats = find.text('Chats');
+  if (find.byKey(kWorkspaceNewChatButtonKey).evaluate().isEmpty) {
+    await tester.tap(chats.last);
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
+  }
+  await tester.tap(find.byKey(kWorkspaceNewChatButtonKey));
+}
+
 void main() {
   late AppLocalizations l10n;
 
@@ -219,7 +230,7 @@ void main() {
         onNewChat: drafts.add,
       );
 
-      await tester.tap(find.byKey(kWorkspaceNewChatButtonKey));
+      await _tapNew(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.text(NewChatMode.quickChat.label(l10n)));
       await tester.pumpAndSettle();
@@ -256,7 +267,7 @@ void main() {
         onNewChat: drafts.add,
       );
 
-      await tester.tap(find.byKey(kWorkspaceNewChatButtonKey));
+      await _tapNew(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.text(NewChatMode.projectChat.label(l10n)));
       await tester.pumpAndSettle();

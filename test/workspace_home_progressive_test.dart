@@ -335,6 +335,8 @@ void main() {
 
     await tester.tap(find.text('Chats').last);
     await tester.pump();
+    // Past the tab slide, so only Chats is painted.
+    await tester.pump(const Duration(milliseconds: 300));
     expect(
       find.descendant(
         of: find.byType(WorkspaceSessionsScreen),
@@ -400,6 +402,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
     await tester.tap(find.text('Chats').last);
     await tester.pump();
+    // Past the tab slide, so only Chats is painted.
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(find.byType(EmptyState), findsNothing);
     expect(find.text('Chat 0'), findsNothing);

@@ -40,8 +40,10 @@ enum HomeSectionKind {
         return l10n.needs_you;
       case HomeSectionKind.running:
         return l10n.running_now;
+      // Home shows this as its one Recent list, with recently finished
+      // chats merged in (app-shell-polish).
       case HomeSectionKind.continueWorking:
-        return l10n.continue_working;
+        return l10n.filter_recent;
       case HomeSectionKind.completedRecently:
         return l10n.recently_completed;
     }

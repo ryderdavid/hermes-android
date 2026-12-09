@@ -9,6 +9,26 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get all_servers => 'Все серверы';
+
+  @override
+  String server_menu(String label) {
+    return 'Сервер $label: переключить или настройки';
+  }
+
+  @override
+  String get ask_hermes => 'Спросить Hermes';
+
+  @override
+  String get search_chats_and_projects => 'Искать чаты и проекты';
+
+  @override
+  String get no_chats_or_projects_match => 'Нет подходящих чатов или проектов.';
+
+  @override
+  String get new_chat_action => 'Новый чат';
+
+  @override
   String get summarizing_conversation => 'Подводим итоги разговора…';
 
   @override
@@ -25,9 +45,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String ai_searched_for(Object aiRewrittenQuery) {
     return 'ИИ искал: $aiRewrittenQuery';
   }
-
-  @override
-  String get ai_assisted_filing => 'Сортировка с помощью ИИ';
 
   @override
   String get api_key => 'Ключ API';
@@ -131,10 +148,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get archived_quick_chats => 'Архивированные быстрые чаты';
 
   @override
-  String get artifacts_attachments_and_generated_media =>
-      'Артефакты, вложения и созданные медиа';
-
-  @override
   String get ask_ai_to_find_a_conversation => 'Попросить ИИ найти диалог';
 
   @override
@@ -142,7 +155,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get assets_need_a_server_authoritative_assets_index_in_the_hermes =>
-      'Ресурсам нужен серверный авторитетный индекс в шлюзе Hermes, прежде чем их можно будет показывать по проектам.';
+      'Файлы и медиа из чатов этого проекта появятся здесь, когда Hermes начнёт это поддерживать.';
 
   @override
   String get assets_unavailable => 'Ресурсы недоступны';
@@ -214,10 +227,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get browse_server_files => 'Просмотр файлов сервера';
 
   @override
-  String get browse_the_miniserver_folders_behind_your_projects =>
-      'Просмотр папок miniserver за вашими проектами';
-
-  @override
   String get cancel => 'Отмена';
 
   @override
@@ -258,6 +267,32 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get chats_that_are_not_assigned_to_a_project =>
       'Чаты, не назначенные проекту';
+
+  @override
+  String get more_files_subtitle => 'Папки ваших проектов';
+
+  @override
+  String get more_archived_quick_subtitle =>
+      'Старые быстрые чаты, которые можно восстановить';
+
+  @override
+  String get more_assets_subtitle => 'Вложения и медиафайлы из ваших чатов';
+
+  @override
+  String get more_memory_subtitle => 'Что Hermes помнит о вас';
+
+  @override
+  String get more_dashboard_subtitle => 'Всё остальное — в веб-панели';
+
+  @override
+  String get not_available_yet => 'Пока недоступно';
+
+  @override
+  String get activity_empty_title => 'Сейчас ничего не выполняется';
+
+  @override
+  String get activity_empty_body =>
+      'Здесь появляются чаты, которые работают или ждут вашего ответа.';
 
   @override
   String get chats_you_start_in_this_project_will_appear_here_on =>
@@ -536,10 +571,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cron_run => 'Запуск Cron';
 
   @override
-  String get cross_device_ordering_and_reversible_bulk_organization =>
-      'Упорядочивание между устройствами и обратимая массовая организация';
-
-  @override
   String get current_profile_default => 'Текущее значение профиля по умолчанию';
 
   @override
@@ -657,10 +688,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get durable_facts_hermes_keeps_about_you =>
-      'Долговременные факты, которые Hermes хранит о вас';
-
-  @override
   String get durable_work_inside_one_of_your_projects_shared_with_desktop =>
       'Долговременная работа в одном из ваших проектов, общая с Desktop.';
 
@@ -703,10 +730,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get every_conversation_is_already_assigned_to_a_project =>
       'Все диалоги уже назначены проекту.';
-
-  @override
-  String get everything_not_yet_native_in_the_authenticated_web_dashboard =>
-      'Всё, что ещё не реализовано нативно, — в веб-панели управления с аутентификацией';
 
   @override
   String get explain_the_attached_content_clearly =>
@@ -1053,20 +1076,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nav_projects => 'Проект';
 
   @override
-  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway =>
-      'Требуется контракт сортировки с учётом исправлений в шлюзе Hermes.';
-
-  @override
   String get needs_a_reachable_hermes_dashboard_check_the_host_port_and =>
       'Требуется доступная панель управления Hermes. Проверьте хост, порт и учётные данные этого подключения.';
-
-  @override
-  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway =>
-      'Требуется серверный авторитетный индекс ресурсов в шлюзе Hermes.';
-
-  @override
-  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in =>
-      'Требуются контракты порядка закрепления, массовых изменений и отмены в шлюзе Hermes.';
 
   @override
   String get needs_you => 'Требует внимания';
@@ -1181,10 +1192,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get no_text_shared => 'Текст не передан';
 
   @override
-  String get no_turn_is_blocked_in_flight_or_recently_finished_work =>
-      'Ни один ход не заблокирован, не выполняется и не завершён недавно. Начатая работа появится здесь.';
-
-  @override
   String get no_turn_needs_your_input_or_has_failed =>
       'Ни один ход не требует вашего ввода и не завершился ошибкой.';
 
@@ -1201,9 +1208,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get nothing_here => 'Здесь ничего нет';
-
-  @override
-  String get nothing_is_running => 'Ничего не выполняется';
 
   @override
   String get nothing_needs_you => 'Ничего не требует вашего внимания';
@@ -1255,9 +1259,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Необязательно. Для вкладок «Память», «Cron», «Навыки» и «Настройки». Оставьте пустым, чтобы использовать стандартный порт панели (9119) без входа.';
 
   @override
-  String get organization => 'Организация';
-
-  @override
   String get other_answer => 'Другой ответ';
 
   @override
@@ -1271,9 +1272,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get phone_or_tablet => 'Телефон или планшет';
-
-  @override
-  String get pin_batch_and_undo => 'Закрепление, массовые операции и отмена';
 
   @override
   String get plugin_notifications => 'Уведомления плагинов';
@@ -1500,10 +1498,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get review_local_spaces => 'Проверить локальные пространства';
-
-  @override
-  String get review_or_promote_quick_chats_past_their_retention_period =>
-      'Проверить или повысить быстрые чаты с истёкшим сроком хранения';
 
   @override
   String get review_the_attached_content =>
@@ -1814,10 +1808,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get submitted_waiting_for_hermes => 'Отправлено, ожидание Hermes';
-
-  @override
-  String get suggest_projects_and_learn_from_your_corrections =>
-      'Предлагать проекты и учиться на ваших исправлениях';
 
   @override
   String get summarize_the_attached_content =>

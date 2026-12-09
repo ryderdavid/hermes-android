@@ -216,6 +216,34 @@ void main() {
         'project_detail/project_files_repo_${variant.name}.png',
       );
     });
+
+    // The unfolded Fold8 inner screen: a full-height rail on the leading
+    // edge instead of the bottom bar (app-shell-polish, hmy-oed6.6).
+    for (final destination in [
+      ProjectDestination.chats,
+      ProjectDestination.activity,
+    ]) {
+      testWidgets('project ${destination.name} unfolded ${variant.name}', (
+        tester,
+      ) async {
+        await pumpGolden(
+          tester,
+          const _Pushed(),
+          variant: variant,
+          size: const Size(1000, 860),
+          settle: false,
+        );
+        await _frames(tester);
+        if (destination != ProjectDestination.chats) {
+          await tester.tap(find.byKey(destination.navKey));
+          await _frames(tester);
+        }
+        await matchGolden(
+          tester,
+          'project_detail/project_${destination.name}_unfolded_${variant.name}.png',
+        );
+      });
+    }
   }
 
   // A folded phone's cover screen with 1.5x text: the narrowest width the

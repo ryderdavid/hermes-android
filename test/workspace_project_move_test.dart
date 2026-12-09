@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:hermes_android/core/widgets/home_dock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/expressive/expressive.dart';
@@ -287,10 +288,14 @@ void main() {
         (await repository.projectSessions('a')).sessions.map((s) => s.id),
         isNot(contains(chat.id)),
       );
-      await tester.tap(find.widgetWithText(ConnectedButtonView, l10n.unassigned));
+      await tester.tap(
+        find.widgetWithText(ConnectedButtonView, l10n.unassigned),
+      );
       await tester.pumpAndSettle();
       expect(find.text(chat.title), findsNothing);
-      await tester.tap(find.widgetWithText(ConnectedButtonView, l10n.filter_all));
+      await tester.tap(
+        find.widgetWithText(ConnectedButtonView, l10n.filter_all),
+      );
       await tester.pumpAndSettle();
       expect(find.text(chat.title), findsOneWidget);
       // A new screen instance reads durable ownership from the fake server.
@@ -454,7 +459,9 @@ void main() {
         findsOneWidget,
       );
       expect((await repository.overview()).sessionProjects[_filed.id], 'b');
-      await tester.tap(find.widgetWithText(ConnectedButtonView, l10n.unassigned));
+      await tester.tap(
+        find.widgetWithText(ConnectedButtonView, l10n.unassigned),
+      );
       await tester.pumpAndSettle();
       expect(find.text(_filed.title), findsNothing);
       expect(find.text(_loose.title), findsOneWidget);
@@ -467,7 +474,9 @@ void main() {
     await pumpWorkspace(tester);
     await tester.tap(find.text(l10n.nav_home).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip(l10n.search_all_chats));
+    await tester.tap(find.byKey(kHomeDockSearchKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(kHomeSearchAllChatsKey));
     await tester.pumpAndSettle();
     await _openMove(tester, _filed.title, l10n);
     await tester.tap(find.widgetWithText(ListTile, 'Project b'));
@@ -495,7 +504,9 @@ void main() {
       await pumpWorkspace(tester);
       await tester.tap(find.text(l10n.nav_home).last);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip(l10n.search_all_chats));
+      await tester.tap(find.byKey(kHomeDockSearchKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(kHomeSearchAllChatsKey));
       await tester.pumpAndSettle();
       final held = Completer<Map<String, dynamic>>();
       gateway.heldTree = held;
@@ -527,7 +538,7 @@ void main() {
       expect(
         find.descendant(
           of: _row('Project b'),
-          matching: find.text(l10n.chats_count(0)),
+          matching: find.text(l10n.no_chats_yet),
         ),
         findsOneWidget,
       );
@@ -548,7 +559,7 @@ void main() {
       expect(
         find.descendant(
           of: _row('Project a'),
-          matching: find.text(l10n.chats_count(0)),
+          matching: find.text(l10n.no_chats_yet),
         ),
         findsOneWidget,
       );

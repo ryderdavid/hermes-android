@@ -114,6 +114,42 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
+  /// No description provided for @all_servers.
+  ///
+  /// In en, this message translates to:
+  /// **'All servers'**
+  String get all_servers;
+
+  /// Tooltip on the server avatar in the page header.
+  ///
+  /// In en, this message translates to:
+  /// **'Server {label}: switch or settings'**
+  String server_menu(String label);
+
+  /// No description provided for @ask_hermes.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Hermes'**
+  String get ask_hermes;
+
+  /// No description provided for @search_chats_and_projects.
+  ///
+  /// In en, this message translates to:
+  /// **'Search chats and projects'**
+  String get search_chats_and_projects;
+
+  /// No description provided for @no_chats_or_projects_match.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats or projects match.'**
+  String get no_chats_or_projects_match;
+
+  /// No description provided for @new_chat_action.
+  ///
+  /// In en, this message translates to:
+  /// **'New chat'**
+  String get new_chat_action;
+
   /// No description provided for @summarizing_conversation.
   ///
   /// In en, this message translates to:
@@ -143,12 +179,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI searched for: {aiRewrittenQuery}'**
   String ai_searched_for(Object aiRewrittenQuery);
-
-  /// No description provided for @ai_assisted_filing.
-  ///
-  /// In en, this message translates to:
-  /// **'AI-assisted filing'**
-  String get ai_assisted_filing;
 
   /// No description provided for @api_key.
   ///
@@ -330,12 +360,6 @@ abstract class AppLocalizations {
   /// **'Archived quick chats'**
   String get archived_quick_chats;
 
-  /// No description provided for @artifacts_attachments_and_generated_media.
-  ///
-  /// In en, this message translates to:
-  /// **'Artifacts, attachments, and generated media'**
-  String get artifacts_attachments_and_generated_media;
-
   /// No description provided for @ask_ai_to_find_a_conversation.
   ///
   /// In en, this message translates to:
@@ -351,7 +375,7 @@ abstract class AppLocalizations {
   /// No description provided for @assets_need_a_server_authoritative_assets_index_in_the_hermes.
   ///
   /// In en, this message translates to:
-  /// **'Assets need a server-authoritative Assets index in the Hermes Gateway before they can be shown per project.'**
+  /// **'Files and media from this project\'s chats will show here once Hermes supports it.'**
   String get assets_need_a_server_authoritative_assets_index_in_the_hermes;
 
   /// No description provided for @assets_unavailable.
@@ -474,12 +498,6 @@ abstract class AppLocalizations {
   /// **'Browse server files'**
   String get browse_server_files;
 
-  /// No description provided for @browse_the_miniserver_folders_behind_your_projects.
-  ///
-  /// In en, this message translates to:
-  /// **'Browse the miniserver folders behind your projects'**
-  String get browse_the_miniserver_folders_behind_your_projects;
-
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:
@@ -543,8 +561,56 @@ abstract class AppLocalizations {
   /// No description provided for @chats_that_are_not_assigned_to_a_project.
   ///
   /// In en, this message translates to:
-  /// **'Chats that are not assigned to a Project'**
+  /// **'Chats that are not assigned to a project'**
   String get chats_that_are_not_assigned_to_a_project;
+
+  /// No description provided for @more_files_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders behind your projects'**
+  String get more_files_subtitle;
+
+  /// No description provided for @more_archived_quick_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Older quick chats you can restore'**
+  String get more_archived_quick_subtitle;
+
+  /// No description provided for @more_assets_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments and media from your chats'**
+  String get more_assets_subtitle;
+
+  /// No description provided for @more_memory_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What Hermes remembers about you'**
+  String get more_memory_subtitle;
+
+  /// No description provided for @more_dashboard_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else, in the web dashboard'**
+  String get more_dashboard_subtitle;
+
+  /// No description provided for @not_available_yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet'**
+  String get not_available_yet;
+
+  /// No description provided for @activity_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing running right now'**
+  String get activity_empty_title;
+
+  /// No description provided for @activity_empty_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats that are working, or waiting on you, show up here.'**
+  String get activity_empty_body;
 
   /// No description provided for @chats_you_start_in_this_project_will_appear_here_on.
   ///
@@ -999,12 +1065,6 @@ abstract class AppLocalizations {
   /// **'Cron run'**
   String get cron_run;
 
-  /// No description provided for @cross_device_ordering_and_reversible_bulk_organization.
-  ///
-  /// In en, this message translates to:
-  /// **'Cross-device ordering and reversible bulk organization'**
-  String get cross_device_ordering_and_reversible_bulk_organization;
-
   /// No description provided for @current_profile_default.
   ///
   /// In en, this message translates to:
@@ -1193,12 +1253,6 @@ abstract class AppLocalizations {
   /// **'Download failed: {error}'**
   String download_failed(Object error);
 
-  /// No description provided for @durable_facts_hermes_keeps_about_you.
-  ///
-  /// In en, this message translates to:
-  /// **'Durable facts Hermes keeps about you'**
-  String get durable_facts_hermes_keeps_about_you;
-
   /// No description provided for @durable_work_inside_one_of_your_projects_shared_with_desktop.
   ///
   /// In en, this message translates to:
@@ -1276,12 +1330,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every conversation is already assigned to a Project.'**
   String get every_conversation_is_already_assigned_to_a_project;
-
-  /// No description provided for @everything_not_yet_native_in_the_authenticated_web_dashboard.
-  ///
-  /// In en, this message translates to:
-  /// **'Everything not yet native, in the authenticated web dashboard'**
-  String get everything_not_yet_native_in_the_authenticated_web_dashboard;
 
   /// No description provided for @explain_the_attached_content_clearly.
   ///
@@ -1870,29 +1918,11 @@ abstract class AppLocalizations {
   /// **'Projects'**
   String get nav_projects;
 
-  /// No description provided for @needs_a_correction_aware_filing_contract_in_the_hermes_gateway.
-  ///
-  /// In en, this message translates to:
-  /// **'Needs a correction-aware filing contract in the Hermes Gateway.'**
-  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway;
-
   /// No description provided for @needs_a_reachable_hermes_dashboard_check_the_host_port_and.
   ///
   /// In en, this message translates to:
   /// **'Needs a reachable Hermes dashboard. Check the host, port, and credentials of this connection.'**
   String get needs_a_reachable_hermes_dashboard_check_the_host_port_and;
-
-  /// No description provided for @needs_a_server_authoritative_assets_index_in_the_hermes_gateway.
-  ///
-  /// In en, this message translates to:
-  /// **'Needs a server-authoritative Assets index in the Hermes Gateway.'**
-  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway;
-
-  /// No description provided for @needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in.
-  ///
-  /// In en, this message translates to:
-  /// **'Needs durable pin ordering, batch mutation, and undo contracts in the Hermes Gateway.'**
-  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in;
 
   /// No description provided for @needs_you.
   ///
@@ -2086,12 +2116,6 @@ abstract class AppLocalizations {
   /// **'No text shared'**
   String get no_text_shared;
 
-  /// No description provided for @no_turn_is_blocked_in_flight_or_recently_finished_work.
-  ///
-  /// In en, this message translates to:
-  /// **'No turn is blocked, in flight, or recently finished. Work you start will show up here.'**
-  String get no_turn_is_blocked_in_flight_or_recently_finished_work;
-
   /// No description provided for @no_turn_needs_your_input_or_has_failed.
   ///
   /// In en, this message translates to:
@@ -2121,12 +2145,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing here'**
   String get nothing_here;
-
-  /// No description provided for @nothing_is_running.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing is running'**
-  String get nothing_is_running;
 
   /// No description provided for @nothing_needs_you.
   ///
@@ -2212,12 +2230,6 @@ abstract class AppLocalizations {
   /// **'Optional. For the Memory/Cron/Skills/Settings tabs. Leave blank to use the default dashboard port (9119) with no login.'**
   String get optional_for_the_memory_cron_skills_settings_tabs_leave_blank;
 
-  /// No description provided for @organization.
-  ///
-  /// In en, this message translates to:
-  /// **'Organization'**
-  String get organization;
-
   /// No description provided for @other_answer.
   ///
   /// In en, this message translates to:
@@ -2247,12 +2259,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phone or tablet'**
   String get phone_or_tablet;
-
-  /// No description provided for @pin_batch_and_undo.
-  ///
-  /// In en, this message translates to:
-  /// **'Pin, batch and undo'**
-  String get pin_batch_and_undo;
 
   /// No description provided for @plugin_notifications.
   ///
@@ -2641,12 +2647,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review local spaces'**
   String get review_local_spaces;
-
-  /// No description provided for @review_or_promote_quick_chats_past_their_retention_period.
-  ///
-  /// In en, this message translates to:
-  /// **'Review or promote quick chats past their retention period'**
-  String get review_or_promote_quick_chats_past_their_retention_period;
 
   /// No description provided for @review_the_attached_content.
   ///
@@ -3163,12 +3163,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Submitted, waiting for Hermes'**
   String get submitted_waiting_for_hermes;
-
-  /// No description provided for @suggest_projects_and_learn_from_your_corrections.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggest Projects and learn from your corrections'**
-  String get suggest_projects_and_learn_from_your_corrections;
 
   /// No description provided for @summarize_the_attached_content.
   ///

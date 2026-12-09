@@ -468,12 +468,12 @@ void main() {
       onProjectSelected: (_) => chatClosed.future,
     );
     await tester.pumpAndSettle();
-    expect(find.text('0 chats'), findsOneWidget);
+    expect(find.text('No chats yet'), findsOneWidget);
 
     await tester.tap(find.text('Hermes Android'));
     await tester.pump();
     counts['p1'] = 3;
-    expect(find.text('0 chats'), findsOneWidget);
+    expect(find.text('No chats yet'), findsOneWidget);
     chatClosed.complete();
     await tester.pumpAndSettle();
     expect(find.text('3 chats'), findsOneWidget);
@@ -489,6 +489,21 @@ void main() {
     expect(find.text('4 chats'), findsOneWidget);
   });
 
+  testWidgets('rows hide the server folder path and the count heading', (
+    tester,
+  ) async {
+    final gateway = _FakeGateway(
+      projects: [_projectJson(id: 'p1', name: 'Hermes Android')],
+      counts: const {'p1': 4},
+    );
+    await _pumpPane(tester, await _repo(gateway));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hermes Android'), findsOneWidget);
+    expect(find.textContaining('/home/test'), findsNothing);
+    expect(find.text('Projects'), findsNothing);
+  });
+
   testWidgets('refreshes a mounted Projects tab when reselected', (
     tester,
   ) async {
@@ -500,7 +515,7 @@ void main() {
     final repository = await _repo(gateway);
     await _pumpPane(tester, repository);
     await tester.pumpAndSettle();
-    expect(find.text('0 chats'), findsOneWidget);
+    expect(find.text('No chats yet'), findsOneWidget);
 
     await _pumpPane(tester, repository, active: false);
     await tester.pump();
@@ -520,7 +535,7 @@ void main() {
     );
     await _pumpPane(tester, await _repo(gateway));
     await tester.pumpAndSettle();
-    expect(find.text('0 chats'), findsOneWidget);
+    expect(find.text('No chats yet'), findsOneWidget);
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     counts['p1'] = 2;
@@ -540,7 +555,7 @@ void main() {
     final repository = await _repo(gateway);
     await _pumpPane(tester, repository, onProjectSelected: (_) async {});
     await tester.pumpAndSettle();
-    expect(find.text('0 chats'), findsOneWidget);
+    expect(find.text('No chats yet'), findsOneWidget);
 
     final stale = Completer<void>();
     final fresh = Completer<void>();

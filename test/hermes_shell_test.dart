@@ -234,6 +234,55 @@ void main() {
       expect(t.transform.storage[0], 1.0);
     });
 
+    testWidgets('tabs slide on a shared X axis and finish within 300ms', (
+      tester,
+    ) async {
+      await _pumpShell(tester);
+      await tester.tap(find.text('Projects'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Mid-way both panes are painted: the outgoing one leaving to the
+      // left, the incoming one arriving from the right.
+      expect(find.text('pane:home'), findsOneWidget);
+      expect(find.text('pane:projects'), findsOneWidget);
+      final incoming = tester.getCenter(find.text('pane:projects')).dx;
+      final outgoing = tester.getCenter(find.text('pane:home')).dx;
+      expect(incoming, greaterThan(outgoing));
+
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('pane:home'), findsNothing);
+      expect(find.text('pane:projects'), findsOneWidget);
+    });
+
+    testWidgets('going back to an earlier tab slides the other way', (
+      tester,
+    ) async {
+      await _pumpShell(tester, initial: HermesDestination.activity);
+      await tester.tap(find.text('Chats'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final incoming = tester.getCenter(find.text('pane:chats')).dx;
+      final outgoing = tester.getCenter(find.text('pane:activity')).dx;
+      expect(incoming, lessThan(outgoing));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('no slide when animations are disabled', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await _pumpShell(tester);
+      await tester.tap(find.text('Projects'));
+      await tester.pump();
+
+      expect(find.text('pane:home'), findsNothing);
+      expect(find.text('pane:projects'), findsOneWidget);
+    });
+
     testWidgets('reports every destination change exactly once', (
       tester,
     ) async {

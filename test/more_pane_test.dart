@@ -5,7 +5,6 @@ import 'package:hermes_android/core/widgets/more_pane.dart';
 import 'support/l10n_test_utils.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
-
 Future<void> _pumpPane(
   WidgetTester tester, {
   required List<MoreSection> sections,
@@ -77,11 +76,14 @@ void main() {
           .firstWhere((candidate) => candidate.id == 'unassigned');
 
       expect(entry.title, 'Unassigned chats');
-      expect(entry.subtitle, contains('not assigned to a Project'));
+      expect(entry.subtitle, 'Chats that are not assigned to a project');
     });
 
     test('every section has a title and at least one entry', () {
-      for (final section in buildMoreSections(dashboardReachable: true, l10n: l10n)) {
+      for (final section in buildMoreSections(
+        dashboardReachable: true,
+        l10n: l10n,
+      )) {
         expect(section.title, isNotEmpty);
         expect(section.entries, isNotEmpty);
       }
@@ -89,7 +91,10 @@ void main() {
 
     test('dashboard-backed entries are available when the dashboard is', () {
       final entries = {
-        for (final section in buildMoreSections(dashboardReachable: true, l10n: l10n))
+        for (final section in buildMoreSections(
+          dashboardReachable: true,
+          l10n: l10n,
+        ))
           for (final entry in section.entries) entry.id: entry,
       };
 
@@ -104,7 +109,10 @@ void main() {
 
     test('a missing dashboard disables its entries with a reason', () {
       final entries = {
-        for (final section in buildMoreSections(dashboardReachable: false, l10n: l10n))
+        for (final section in buildMoreSections(
+          dashboardReachable: false,
+          l10n: l10n,
+        ))
           for (final entry in section.entries) entry.id: entry,
       };
 
@@ -126,7 +134,10 @@ void main() {
 
     test('local settings stay reachable without a dashboard', () {
       final entries = {
-        for (final section in buildMoreSections(dashboardReachable: false, l10n: l10n))
+        for (final section in buildMoreSections(
+          dashboardReachable: false,
+          l10n: l10n,
+        ))
           for (final entry in section.entries) entry.id: entry,
       };
 
@@ -136,23 +147,47 @@ void main() {
       );
     });
 
-    test('contract-gated organization stays visible with exact reasons', () {
+    test('unavailable entries use plain words, not gateway notes', () {
       final entries = {
-        for (final section in buildMoreSections(dashboardReachable: true, l10n: l10n))
+        for (final section in buildMoreSections(
+          dashboardReachable: true,
+          l10n: l10n,
+        ))
           for (final entry in section.entries) entry.id: entry,
       };
 
-      for (final id in ['assets', 'pin-batch-undo', 'ai-filing']) {
-        expect(entries[id]!.availability, MoreEntryAvailability.unavailable);
-        expect(entries[id]!.unavailableReason, contains('Gateway'));
+      expect(
+        entries['assets']!.availability,
+        MoreEntryAvailability.unavailable,
+      );
+      expect(entries['assets']!.unavailableReason, 'Not available yet');
+      for (final entry in entries.values) {
+        expect(entry.subtitle, isNot(contains('Gateway')));
+        expect(entry.unavailableReason ?? '', isNot(contains('Gateway')));
       }
+    });
+
+    test('roadmap-only entries are not listed', () {
+      final ids = [
+        for (final section in buildMoreSections(
+          dashboardReachable: true,
+          l10n: l10n,
+        ))
+          for (final entry in section.entries) entry.id,
+      ];
+
+      expect(ids, isNot(contains('pin-batch-undo')));
+      expect(ids, isNot(contains('ai-filing')));
     });
 
     test(
       'native Smart Views are available and only contract gaps are disabled',
       () {
         final entries = {
-          for (final section in buildMoreSections(dashboardReachable: true, l10n: l10n))
+          for (final section in buildMoreSections(
+            dashboardReachable: true,
+            l10n: l10n,
+          ))
             for (final entry in section.entries) entry.id: entry,
         };
 
@@ -165,7 +200,10 @@ void main() {
 
     test('Files follows the dashboard it depends on', () {
       final entries = {
-        for (final section in buildMoreSections(dashboardReachable: false, l10n: l10n))
+        for (final section in buildMoreSections(
+          dashboardReachable: false,
+          l10n: l10n,
+        ))
           for (final entry in section.entries) entry.id: entry,
       };
 
@@ -176,10 +214,7 @@ void main() {
 
   group('MorePane', () {
     List<MoreSection> sections({bool dashboardReachable = true}) =>
-        buildMoreSections(
-          dashboardReachable: dashboardReachable,
-          l10n: l10n,
-        );
+        buildMoreSections(dashboardReachable: dashboardReachable, l10n: l10n);
 
     testWidgets('renders every section title and entry', (tester) async {
       final built = sections();
@@ -266,10 +301,7 @@ void main() {
         await tester.tap(find.text('Assets'), warnIfMissed: false);
         await tester.pumpAndSettle();
 
-        expect(
-          find.textContaining('server-authoritative Assets index'),
-          findsOneWidget,
-        );
+        expect(find.text('Not available yet'), findsOneWidget);
         expect(picked, isEmpty);
       },
     );

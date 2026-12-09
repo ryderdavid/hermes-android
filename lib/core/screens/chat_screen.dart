@@ -346,6 +346,10 @@ class _PendingClarifyPrompt {
   const _PendingClarifyPrompt(this.request, this.responseGeneration);
 }
 
+/// The widest the transcript's text column grows: longer lines are hard
+/// to read on the unfolded screen.
+const double kChatReadingWidth = 720;
+
 class ChatScreen extends StatefulWidget {
   final SavedConnection connection;
   final Session session;
@@ -365,6 +369,10 @@ class ChatScreen extends StatefulWidget {
 
   /// True when opened explicitly as a projectless Quick Chat.
   final bool isQuickChat;
+
+  /// Raises the keyboard in the composer as the chat opens: Home's "Ask
+  /// Hermes" promises a chat ready to type into.
+  final bool autofocusComposer;
 
   /// Optional text supplied by Android's share sheet. It only prefills the
   /// composer; sending remains an explicit user action.
@@ -504,6 +512,7 @@ class ChatScreen extends StatefulWidget {
     this.projectName,
     this.projectWorkingDirectory,
     this.isQuickChat = false,
+    this.autofocusComposer = false,
     this.initialComposerText,
     this.initialAttachmentDrafts = const [],
     this.turnApplicationController,
@@ -1009,6 +1018,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // Typing closes the threads tray back to its pill before the keyboard
     // rises (thread-composer-tray D6).
     _composerFocus.addListener(_closeThreadTrayOnFocus);
+    if (widget.autofocusComposer) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _composerFocus.requestFocus();
+      });
+    }
     if (widget.testThreadsGateway != null) _threads.onSessionBound();
     // Test seam: with no real gateway, hand the same handler to the test
     // hook so it can simulate reconnect transitions.
@@ -8954,253 +8968,273 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         child: SpringValueBuilder(
           value: endButtonShown ? _endButtonClearance : 0,
           spring: ChatEndAffordanceMotion.fadeSpring,
-          builder: (context, endButtonRoom, _) => ListView.builder(
-            controller: _scrollController,
-            padding: EdgeInsets.only(
-              // In the canvas drawer the composer is below the list, not
-              // floating over it.
-              bottom:
-                  (_canvasDrawerShown ? 0 : _composerOverlayHeight) +
-                  _chatDensity.listEndPadding +
-                  endButtonRoom,
-            ),
-            itemCount: transcriptEnd + (hasEndRow ? 1 : 0),
-            // A surface card keeps its element when items above it change.
-            findChildIndexCallback: (key) =>
-                switch (ChatSurfacesBinding.indexOfItemKey(
-                  key,
-                  displayMessages,
-                )) {
-                  final int index => index + historyOffset,
-                  null => null,
-                },
-            itemBuilder: (context, index) {
-              if (index == transcriptEnd) {
-                if (_compacting) return const CompactionStatusRow();
-                if (modelProgressRow == null) {
-                  // The pill lines up with the live card that grows out of it.
-                  return NowLine(
-                    state: nowRow!,
-                    inset: _chatDensity.bubbleMargin.left,
-                  );
-                }
-                return ModelProgressLine(
-                  progress: modelProgressRow,
-                  historyTokens: _contextSampleSource?.value?.used,
-                  inset:
-                      (_chatDensity.bubbleMargin + _chatDensity.bubblePadding)
-                          .left,
-                );
-              }
-              if (historyOffset != 0 && index == 0) {
-                return Center(
-                  child: TextButton(
-                    key: const Key('chat-load-older'),
-                    onPressed: _loadingOlder || _sending || _streaming
-                        ? null
-                        : _loadOlderMessages,
-                    child: _loadingOlder
-                        ? const ExpressiveLoadingIndicator()
-                        : Text(context.l10n.load_more),
-                  ),
-                );
-              }
-              final item = displayMessages[index - historyOffset];
-
-              if (item is ChatTurnFold) {
-                return TurnFoldLine(
-                  key: ValueKey<String>('turn-fold-${item.id}'),
-                  duration: item.duration,
-                  stepCount: item.stepCount,
-                  failureCount: item.failureCount,
-                  unfolded: item.unfolded,
-                  onTap: () => setState(
-                    () => _turnFoldPins.pin(item.id, !item.unfolded),
-                  ),
-                );
-              }
-              if (item is ChatLiveStepItem) {
-                return LiveStepCard(
-                  key: ValueKey<String>(item.id),
-                  item: item,
-                  fallbackText: nowStep,
-                  margin: EdgeInsets.symmetric(
-                    horizontal: _chatDensity.bubbleMargin.left,
-                    vertical: 4,
-                  ),
-                  onOpenCall: (call) => showActivityDetailSheet(
-                    context,
-                    step: call,
-                    messages: _messages,
-                  ),
-                );
-              }
-              if (item is ChatActivityStep) {
-                void open() => showActivityDetailSheet(
-                  context,
-                  step: item,
-                  messages: _messages,
-                );
-                final key = ValueKey<String>('activity-${item.id}');
-                return item.isReasoning
-                    ? ActivityRow.reasoning(
-                        key: key,
-                        headline: item.reasoningHeadline,
-                        running: item.isRunning,
-                        onTap: open,
-                      )
-                    : ActivityRow.tool(
-                        key: key,
-                        activity: item.activity!,
-                        onTap: open,
-                      );
-              }
-              if (item is ChatActivityGroupItem) {
-                return ActivityRow.group(
-                  key: ValueKey<String>('activity-${item.id}'),
-                  first: item.steps.first.activity!,
-                  count: item.steps.length,
-                  onTap: () => showActivityDetailSheet(
-                    context,
-                    group: item,
-                    messages: _messages,
-                  ),
-                );
-              }
-              if (item is ChatConnectionCardItem) {
-                return _buildConnectionCard(item);
-              }
-              if (item is ChatApprovalCardItem) {
-                return _buildApprovalCard(item);
-              }
-              if (item is ChatProcessCompleteItem) {
-                return ProcessCompleteRow(
-                  key: ValueKey<String>(item.id),
-                  item: item,
-                );
-              }
-              if (item is ChatTextOnlyMarkItem) {
-                // Starts where the reply's prose does.
-                return TextOnlyTurnMark(
-                  key: ValueKey<String>(item.id),
-                  inset:
-                      _chatDensity.bubbleMargin.left +
-                      _chatDensity.bubblePadding.left,
-                );
-              }
-              final threadItem = _threads.buildItem(
-                context,
-                item,
-                busy: _sending || _streaming,
-              );
-              if (threadItem != null) return threadItem;
-              final surfaceItem = _surfaces.buildItem(context, item);
-              if (surfaceItem != null) return surfaceItem;
-              if (item is List<GatewaySubagentActivity>) {
-                return GatewaySubagentCard(activities: item);
-              }
-              if (item is GatewayNotice &&
-                  item.kind == GatewayNoticeKind.review) {
-                final id = 'notice:${item.identity}';
-                return ImprovementBubble(
-                  key: ValueKey<String>(id),
-                  notice: item,
-                  expanded: _expandedNotices.contains(id),
-                  onToggle: () => setState(() {
-                    if (!_expandedNotices.remove(id)) _expandedNotices.add(id);
-                  }),
-                );
-              }
-              if (item is GatewayNotice) {
-                return ActivityRow.notice(
-                  key: ValueKey<String>('notice:${item.identity}'),
-                  notice: item,
-                  onTap: () => showActivityDetailSheet(
-                    context,
-                    notice: item,
-                    messages: _messages,
-                  ),
-                );
-              }
-
-              final msg = chatBubbleMessage(item);
-              // An item kind this build does not draw is skipped, never thrown.
-              if (msg == null) return const SizedBox.shrink();
-              final role = (msg['role'] as String?) ?? 'assistant';
-              final isUser = role == 'user';
-              final rawContent =
-                  (msg['_display_content'] as String?) ??
-                  stripToolResultText(messageContentToText(msg['content']));
-              // The referent block is for the agent, not the bubble (D5). A
-              // reply's quote is drawn above the user's words, apart from them.
-              final userMessage = isUser
-                  ? splitReplyQuote(stripReferentContext(rawContent))
-                  : null;
-              final content = userMessage?.body ?? rawContent;
-              // Regenerate resends the user's prompt; a reply to a turn the
-              // gateway started (a finished process, a thread report) has
-              // none, so it offers no Regenerate.
-              final retryPrompt = isUser
-                  ? ''
-                  : (msg['_retry_prompt']?.toString() ?? '');
-
-              final bubble = MessageBubble(
-                content: content,
-                isUser: isUser,
-                verbose: _verboseMode,
-                density: _chatDensity,
-                metadata: msg,
-                mediaReferencesFinal: msg['_gateway_pending_response'] != true,
-                // User prose still does not parse MEDIA: tags. The client is
-                // also how a structured image_url gateway path downloads.
-                mediaFilesClient: () =>
-                    widget.testMediaFilesClient?.call(_storedSessionKey) ??
-                    RemoteFilesClient.fromConnection(
-                      widget.connection,
-                      sessionId: _storedSessionKey,
-                    ),
-                onReadAloud: isUser
-                    ? null
-                    : () => _readAssistantText(content, announce: true),
-                onEdit: isUser
-                    ? () => _editAndResend(content, quote: userMessage?.quote)
-                    : null,
-                onRetry: retryPrompt.trim().isEmpty
-                    ? null
-                    : () => _retryPrompt(retryPrompt),
-                showReplyFooter: !isUser && footerReplies.shows(msg),
-                replyTimestamp: replyTimestampOf(
-                  msg['timestamp'] ?? msg['_turn_ended_at'],
+          builder: (context, endButtonRoom, _) => LayoutBuilder(
+            builder: (context, constraints) {
+              final side = constraints.maxWidth > kChatReadingWidth
+                  ? (constraints.maxWidth - kChatReadingWidth) / 2
+                  : 0.0;
+              return ListView.builder(
+                controller: _scrollController,
+                padding: EdgeInsets.only(
+                  // Reading width capped at 720dp on wide screens
+                  // (app-shell-polish, "Unfolded layout").
+                  left: side,
+                  right: side,
+                  // In the canvas drawer the composer is below the list, not
+                  // floating over it.
+                  bottom:
+                      (_canvasDrawerShown ? 0 : _composerOverlayHeight) +
+                      _chatDensity.listEndPadding +
+                      endButtonRoom,
                 ),
-                onBranch: () => unawaited(_branchFromReply(msg)),
-                onReply: isUser ? null : () => _selectReplyQuote(msg, content),
-                replySelected:
-                    !isUser &&
-                    (_replyQuote?.isFrom(content, storedReplyRowId(msg)) ??
-                        false),
-                replyQuote: userMessage?.quote,
-                timings: isUser ? null : _timingsFor(msg, content),
-              );
-              if (isUser) return bubble;
-              final routeError = RouteErrorSurface.tryParse(
-                msg[RouteErrorSurface.messageField],
-              );
-              final Widget reply = routeError == null
-                  ? bubble
-                  : _routeErrorReply(
-                      routeError,
-                      bubble: routeError.coversReply(content) ? null : bubble,
-                      retryPrompt: retryPrompt,
+                itemCount: transcriptEnd + (hasEndRow ? 1 : 0),
+                // A surface card keeps its element when items above it change.
+                findChildIndexCallback: (key) =>
+                    switch (ChatSurfacesBinding.indexOfItemKey(
+                      key,
+                      displayMessages,
+                    )) {
+                      final int index => index + historyOffset,
+                      null => null,
+                    },
+                itemBuilder: (context, index) {
+                  if (index == transcriptEnd) {
+                    if (_compacting) return const CompactionStatusRow();
+                    if (modelProgressRow == null) {
+                      // The pill lines up with the live card that grows out of it.
+                      return NowLine(
+                        state: nowRow!,
+                        inset: _chatDensity.bubbleMargin.left,
+                      );
+                    }
+                    return ModelProgressLine(
+                      progress: modelProgressRow,
+                      historyTokens: _contextSampleSource?.value?.used,
+                      inset:
+                          (_chatDensity.bubbleMargin +
+                                  _chatDensity.bubblePadding)
+                              .left,
                     );
-              // Where the canvas drawer finds a reply on screen (design D7).
-              return _CanvasReplyProbe(
-                message: replyRows?[msg['content']] ?? msg,
-                probes: _canvasReplyProbes,
-                newDivider:
-                    _canvasDrawerShown &&
-                    dividerRow != null &&
-                    identical(replyRows?[msg['content']], dividerRow),
-                child: reply,
+                  }
+                  if (historyOffset != 0 && index == 0) {
+                    return Center(
+                      child: TextButton(
+                        key: const Key('chat-load-older'),
+                        onPressed: _loadingOlder || _sending || _streaming
+                            ? null
+                            : _loadOlderMessages,
+                        child: _loadingOlder
+                            ? const ExpressiveLoadingIndicator()
+                            : Text(context.l10n.load_more),
+                      ),
+                    );
+                  }
+                  final item = displayMessages[index - historyOffset];
+
+                  if (item is ChatTurnFold) {
+                    return TurnFoldLine(
+                      key: ValueKey<String>('turn-fold-${item.id}'),
+                      duration: item.duration,
+                      stepCount: item.stepCount,
+                      failureCount: item.failureCount,
+                      unfolded: item.unfolded,
+                      onTap: () => setState(
+                        () => _turnFoldPins.pin(item.id, !item.unfolded),
+                      ),
+                    );
+                  }
+                  if (item is ChatLiveStepItem) {
+                    return LiveStepCard(
+                      key: ValueKey<String>(item.id),
+                      item: item,
+                      fallbackText: nowStep,
+                      margin: EdgeInsets.symmetric(
+                        horizontal: _chatDensity.bubbleMargin.left,
+                        vertical: 4,
+                      ),
+                      onOpenCall: (call) => showActivityDetailSheet(
+                        context,
+                        step: call,
+                        messages: _messages,
+                      ),
+                    );
+                  }
+                  if (item is ChatActivityStep) {
+                    void open() => showActivityDetailSheet(
+                      context,
+                      step: item,
+                      messages: _messages,
+                    );
+                    final key = ValueKey<String>('activity-${item.id}');
+                    return item.isReasoning
+                        ? ActivityRow.reasoning(
+                            key: key,
+                            headline: item.reasoningHeadline,
+                            running: item.isRunning,
+                            onTap: open,
+                          )
+                        : ActivityRow.tool(
+                            key: key,
+                            activity: item.activity!,
+                            onTap: open,
+                          );
+                  }
+                  if (item is ChatActivityGroupItem) {
+                    return ActivityRow.group(
+                      key: ValueKey<String>('activity-${item.id}'),
+                      first: item.steps.first.activity!,
+                      count: item.steps.length,
+                      onTap: () => showActivityDetailSheet(
+                        context,
+                        group: item,
+                        messages: _messages,
+                      ),
+                    );
+                  }
+                  if (item is ChatConnectionCardItem) {
+                    return _buildConnectionCard(item);
+                  }
+                  if (item is ChatApprovalCardItem) {
+                    return _buildApprovalCard(item);
+                  }
+                  if (item is ChatProcessCompleteItem) {
+                    return ProcessCompleteRow(
+                      key: ValueKey<String>(item.id),
+                      item: item,
+                    );
+                  }
+                  if (item is ChatTextOnlyMarkItem) {
+                    // Starts where the reply's prose does.
+                    return TextOnlyTurnMark(
+                      key: ValueKey<String>(item.id),
+                      inset:
+                          _chatDensity.bubbleMargin.left +
+                          _chatDensity.bubblePadding.left,
+                    );
+                  }
+                  final threadItem = _threads.buildItem(
+                    context,
+                    item,
+                    busy: _sending || _streaming,
+                  );
+                  if (threadItem != null) return threadItem;
+                  final surfaceItem = _surfaces.buildItem(context, item);
+                  if (surfaceItem != null) return surfaceItem;
+                  if (item is List<GatewaySubagentActivity>) {
+                    return GatewaySubagentCard(activities: item);
+                  }
+                  if (item is GatewayNotice &&
+                      item.kind == GatewayNoticeKind.review) {
+                    final id = 'notice:${item.identity}';
+                    return ImprovementBubble(
+                      key: ValueKey<String>(id),
+                      notice: item,
+                      expanded: _expandedNotices.contains(id),
+                      onToggle: () => setState(() {
+                        if (!_expandedNotices.remove(id)) {
+                          _expandedNotices.add(id);
+                        }
+                      }),
+                    );
+                  }
+                  if (item is GatewayNotice) {
+                    return ActivityRow.notice(
+                      key: ValueKey<String>('notice:${item.identity}'),
+                      notice: item,
+                      onTap: () => showActivityDetailSheet(
+                        context,
+                        notice: item,
+                        messages: _messages,
+                      ),
+                    );
+                  }
+
+                  final msg = chatBubbleMessage(item);
+                  // An item kind this build does not draw is skipped, never thrown.
+                  if (msg == null) return const SizedBox.shrink();
+                  final role = (msg['role'] as String?) ?? 'assistant';
+                  final isUser = role == 'user';
+                  final rawContent =
+                      (msg['_display_content'] as String?) ??
+                      stripToolResultText(messageContentToText(msg['content']));
+                  // The referent block is for the agent, not the bubble (D5). A
+                  // reply's quote is drawn above the user's words, apart from them.
+                  final userMessage = isUser
+                      ? splitReplyQuote(stripReferentContext(rawContent))
+                      : null;
+                  final content = userMessage?.body ?? rawContent;
+                  // Regenerate resends the user's prompt; a reply to a turn the
+                  // gateway started (a finished process, a thread report) has
+                  // none, so it offers no Regenerate.
+                  final retryPrompt = isUser
+                      ? ''
+                      : (msg['_retry_prompt']?.toString() ?? '');
+
+                  final bubble = MessageBubble(
+                    content: content,
+                    isUser: isUser,
+                    verbose: _verboseMode,
+                    density: _chatDensity,
+                    metadata: msg,
+                    mediaReferencesFinal:
+                        msg['_gateway_pending_response'] != true,
+                    // User prose still does not parse MEDIA: tags. The client is
+                    // also how a structured image_url gateway path downloads.
+                    mediaFilesClient: () =>
+                        widget.testMediaFilesClient?.call(_storedSessionKey) ??
+                        RemoteFilesClient.fromConnection(
+                          widget.connection,
+                          sessionId: _storedSessionKey,
+                        ),
+                    onReadAloud: isUser
+                        ? null
+                        : () => _readAssistantText(content, announce: true),
+                    onEdit: isUser
+                        ? () =>
+                              _editAndResend(content, quote: userMessage?.quote)
+                        : null,
+                    onRetry: retryPrompt.trim().isEmpty
+                        ? null
+                        : () => _retryPrompt(retryPrompt),
+                    showReplyFooter: !isUser && footerReplies.shows(msg),
+                    replyTimestamp: replyTimestampOf(
+                      msg['timestamp'] ?? msg['_turn_ended_at'],
+                    ),
+                    onBranch: () => unawaited(_branchFromReply(msg)),
+                    onReply: isUser
+                        ? null
+                        : () => _selectReplyQuote(msg, content),
+                    replySelected:
+                        !isUser &&
+                        (_replyQuote?.isFrom(content, storedReplyRowId(msg)) ??
+                            false),
+                    replyQuote: userMessage?.quote,
+                    timings: isUser ? null : _timingsFor(msg, content),
+                  );
+                  if (isUser) return bubble;
+                  final routeError = RouteErrorSurface.tryParse(
+                    msg[RouteErrorSurface.messageField],
+                  );
+                  final Widget reply = routeError == null
+                      ? bubble
+                      : _routeErrorReply(
+                          routeError,
+                          bubble: routeError.coversReply(content)
+                              ? null
+                              : bubble,
+                          retryPrompt: retryPrompt,
+                        );
+                  // Where the canvas drawer finds a reply on screen (design D7).
+                  return _CanvasReplyProbe(
+                    message: replyRows?[msg['content']] ?? msg,
+                    probes: _canvasReplyProbes,
+                    newDivider:
+                        _canvasDrawerShown &&
+                        dividerRow != null &&
+                        identical(replyRows?[msg['content']], dividerRow),
+                    child: reply,
+                  );
+                },
               );
             },
           ),

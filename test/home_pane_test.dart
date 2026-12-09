@@ -75,6 +75,66 @@ Future<void> _pump(
 }
 
 void main() {
+  group('homeSectionsWithRecents', () {
+    HomeItem item(String id, double at, HermesStatus status) => HomeItem(
+      session: _session(id: id, title: id),
+      status: status,
+      activityAt: at,
+    );
+
+    test('merges resumable and finished chats into one Recent list', () {
+      final sections = homeSectionsWithRecents([
+        HomeSection(
+          kind: HomeSectionKind.needsYou,
+          items: [item('n', 1, HermesStatus.blocked)],
+          totalCount: 1,
+        ),
+        HomeSection(
+          kind: HomeSectionKind.continueWorking,
+          items: [item('old', 10, HermesStatus.idle)],
+          totalCount: 1,
+        ),
+        HomeSection(
+          kind: HomeSectionKind.completedRecently,
+          items: [item('new', 20, HermesStatus.completed)],
+          totalCount: 1,
+        ),
+      ]);
+
+      expect(sections.map((s) => s.kind), [
+        HomeSectionKind.needsYou,
+        HomeSectionKind.continueWorking,
+      ]);
+      expect(sections.last.items.map((i) => i.session.id), ['new', 'old']);
+      expect(sections.last.totalCount, 2);
+    });
+
+    test('caps Recent and keeps the top sections at their old cap', () {
+      final sections = homeSectionsWithRecents([
+        HomeSection(
+          kind: HomeSectionKind.running,
+          items: [
+            for (var i = 0; i < 9; i++)
+              item('r$i', i.toDouble(), HermesStatus.running),
+          ],
+          totalCount: 9,
+        ),
+        HomeSection(
+          kind: HomeSectionKind.continueWorking,
+          items: [
+            for (var i = 0; i < 20; i++)
+              item('c$i', i.toDouble(), HermesStatus.idle),
+          ],
+          totalCount: 20,
+        ),
+      ]);
+
+      expect(sections.first.items, hasLength(kHomeSectionLimit));
+      expect(sections.first.overflow, 9 - kHomeSectionLimit);
+      expect(sections.last.items, hasLength(kHomeRecentLimit));
+    });
+  });
+
   late AppLocalizations l10n;
 
   setUpAll(() async {
@@ -199,10 +259,12 @@ void main() {
       topOf(HomeSectionKind.running.title(l10n)),
       lessThan(topOf(HomeSectionKind.continueWorking.title(l10n))),
     );
+    // Finished and resumable chats share the one Recent list, newest first.
     expect(
-      topOf(HomeSectionKind.continueWorking.title(l10n)),
-      lessThan(topOf(HomeSectionKind.completedRecently.title(l10n))),
+      find.text(HomeSectionKind.completedRecently.title(l10n)),
+      findsNothing,
     );
+    expect(topOf('Finished work'), lessThan(topOf('Resume this')));
   });
 
   testWidgets('Home shows remote recency without claiming a live turn', (

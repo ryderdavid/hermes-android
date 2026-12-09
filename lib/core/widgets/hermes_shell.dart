@@ -132,7 +132,8 @@ class HermesShell extends StatefulWidget {
   State<HermesShell> createState() => _HermesShellState();
 }
 
-class _HermesShellState extends State<HermesShell> {
+class _HermesShellState extends State<HermesShell>
+    with SingleTickerProviderStateMixin {
   late HermesDestination _current = widget.initialDestination;
   late final Set<HermesDestination> _visitedDestinations = {
     widget.initialDestination,
@@ -142,16 +143,86 @@ class _HermesShellState extends State<HermesShell> {
   /// first one, and the count keys the spring so it restarts every time.
   int _selections = 0;
 
+  /// Drives the shared-axis X slide between main tabs (app-shell-polish):
+  /// the incoming pane comes in from the side of its tab while the outgoing
+  /// one leaves the other way, both fading. 260ms, emphasized decelerate.
+  late final AnimationController _slide = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+    value: 1,
+  );
+  HermesDestination? _leaving;
+  int _direction = 1;
+
+  @override
+  void dispose() {
+    _slide.dispose();
+    super.dispose();
+  }
+
   void _select(HermesDestination destination) {
     // Re-tapping the active destination is a no-op rather than a rebuild or a
     // duplicate notification: callers use the callback for analytics/state.
     if (destination == _current) return;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     setState(() {
+      _direction = destination.index > _current.index ? 1 : -1;
+      _leaving = reduceMotion ? null : _current;
       _current = destination;
       _selections++;
       _visitedDestinations.add(destination);
     });
+    if (_leaving != null) {
+      _slide.forward(from: 0).whenComplete(() {
+        if (mounted) setState(() => _leaving = null);
+      });
+    } else {
+      _slide.value = 1;
+    }
     widget.onDestinationChanged?.call(destination);
+  }
+
+  /// One pane slot. Every visited pane keeps the same widget types in the
+  /// same order, so its state survives switching; only the active and the
+  /// leaving pane are painted, and only they tick.
+  Widget _slot(HermesDestination destination, Widget child) {
+    final active = destination == _current;
+    final leaving = destination == _leaving;
+    final visible = active || leaving;
+    final curve = CurvedAnimation(parent: _slide, curve: Curves.easeOutCubic);
+    final Animation<Offset> offset = active
+        ? Tween(
+            begin: Offset(0.08 * _direction, 0),
+            end: Offset.zero,
+          ).animate(curve)
+        : leaving
+        ? Tween(
+            begin: Offset.zero,
+            end: Offset(-0.08 * _direction, 0),
+          ).animate(curve)
+        : const AlwaysStoppedAnimation(Offset.zero);
+    final Animation<double> opacity = active
+        ? Tween(begin: 0.0, end: 1.0).animate(
+            CurvedAnimation(parent: _slide, curve: const Interval(0.15, 1)),
+          )
+        : leaving
+        ? Tween(begin: 1.0, end: 0.0).animate(
+            CurvedAnimation(parent: _slide, curve: const Interval(0, 0.5)),
+          )
+        : const AlwaysStoppedAnimation(1.0);
+    return Offstage(
+      offstage: !visible,
+      child: TickerMode(
+        enabled: visible,
+        child: IgnorePointer(
+          ignoring: !active,
+          child: FadeTransition(
+            opacity: opacity,
+            child: SlideTransition(position: offset, child: child),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget? _badge(HermesDestination destination) {
@@ -186,16 +257,19 @@ class _HermesShellState extends State<HermesShell> {
     // selected filters, scroll position) survives switching away and back.
     // Unvisited panes stay as inert placeholders: building all destinations
     // eagerly would start their network reads before the user opens them.
-    final pane = IndexedStack(
-      index: _current.index,
+    final pane = Stack(
+      fit: StackFit.expand,
       children: [
         for (final destination in HermesDestination.values)
           if (_visitedDestinations.contains(destination))
             KeyedSubtree(
               key: ValueKey(destination),
-              child: HermesPaneVisibility(
-                active: destination == _current,
-                child: widget.builder(context, destination),
+              child: _slot(
+                destination,
+                HermesPaneVisibility(
+                  active: destination == _current,
+                  child: widget.builder(context, destination),
+                ),
               ),
             )
           else
@@ -209,6 +283,8 @@ class _HermesShellState extends State<HermesShell> {
         floatingActionButton: widget.floatingActionButton,
         body: Row(
           children: [
+            // Full height at the leading edge; each pane draws its own
+            // header beside it (app-shell-polish, "Unfolded layout").
             NavigationRail(
               selectedIndex: _current.index,
               onDestinationSelected: (index) =>

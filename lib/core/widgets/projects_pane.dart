@@ -325,14 +325,26 @@ class _ProjectsPaneState extends State<ProjectsPane>
           padding: const EdgeInsets.only(bottom: 96),
           children: [
             if (view.isStale) _OfflineBanner(error: view.error),
-            SectionHeader(
-              title: context.l10n.projects,
-              count: view.projects.length,
-              actionLabel: _hasLocalSpaces
-                  ? context.l10n.review_local_spaces
-                  : null,
-              onAction: _hasLocalSpaces ? _showMigrationPreview : null,
-            ),
+            // No "Projects N" heading: the page title already says Projects.
+            // The local-spaces review keeps its own end-aligned action.
+            if (_hasLocalSpaces)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  HermesSpacing.lg,
+                  HermesSpacing.sm,
+                  HermesSpacing.sm,
+                  HermesSpacing.sm,
+                ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton(
+                    onPressed: _showMigrationPreview,
+                    child: Text(context.l10n.review_local_spaces),
+                  ),
+                ),
+              )
+            else
+              const SizedBox(height: HermesSpacing.md),
             SegmentedListGroup(
               padding: const EdgeInsets.fromLTRB(
                 HermesSpacing.lg,
@@ -579,7 +591,6 @@ class _ProjectCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = HermesTokens.of(context);
-    final path = project.workingDirectory;
 
     return HermesCard(
       onTap: onTap,
@@ -608,7 +619,9 @@ class _ProjectCard extends StatelessWidget {
                 if (overview != null) ...[
                   const SizedBox(height: HermesSpacing.xs),
                   Text(
-                    context.l10n.chats_count(overview!.sessionCount),
+                    overview!.sessionCount == 0
+                        ? context.l10n.no_chats_yet
+                        : context.l10n.chats_count(overview!.sessionCount),
                     style: tokens.typography.label.copyWith(
                       color: tokens.muted,
                     ),
@@ -621,15 +634,6 @@ class _ProjectCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: tokens.typography.body.copyWith(color: tokens.muted),
-                  ),
-                ],
-                if (path != null) ...[
-                  const SizedBox(height: HermesSpacing.xs),
-                  Text(
-                    path,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.mono.copyWith(color: tokens.muted),
                   ),
                 ],
               ],

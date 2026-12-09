@@ -69,7 +69,11 @@ class HomePane extends StatefulWidget {
 
   final HomeClock? clock;
 
+  /// Extra space below the list, for a dock drawn over the pane's bottom.
+  final double bottomInset;
+
   const HomePane({
+    this.bottomInset = 0,
     required this.loadSessions,
     this.loadProgressiveSessions,
     this.attention = const {},
@@ -83,6 +87,47 @@ class HomePane extends StatefulWidget {
 
   @override
   State<HomePane> createState() => HomePaneState();
+}
+
+/// How many recent chats Home lists (app-shell-polish, "Home dock").
+const int kHomeRecentLimit = 12;
+
+/// Home's sections as shown: what needs the user and what is running stay
+/// on top, capped as before; resumable and recently finished chats become
+/// one Recent list, newest first.
+List<HomeSection> homeSectionsWithRecents(List<HomeSection> sections) {
+  final shown = <HomeSection>[];
+  final recent = <HomeItem>[];
+  var recentTotal = 0;
+  for (final section in sections) {
+    switch (section.kind) {
+      case HomeSectionKind.continueWorking:
+      case HomeSectionKind.completedRecently:
+        recent.addAll(section.items);
+        recentTotal += section.totalCount;
+      case HomeSectionKind.needsYou:
+      case HomeSectionKind.running:
+        final items = section.items.take(kHomeSectionLimit).toList();
+        shown.add(
+          HomeSection(
+            kind: section.kind,
+            items: items,
+            totalCount: section.totalCount,
+          ),
+        );
+    }
+  }
+  if (recent.isNotEmpty) {
+    recent.sort((a, b) => b.activityAt.compareTo(a.activityAt));
+    shown.add(
+      HomeSection(
+        kind: HomeSectionKind.continueWorking,
+        items: recent.take(kHomeRecentLimit).toList(),
+        totalCount: recentTotal,
+      ),
+    );
+  }
+  return shown;
 }
 
 class HomePaneState extends State<HomePane> {
@@ -188,7 +233,9 @@ class HomePaneState extends State<HomePane> {
       running: widget.running,
       archived: widget.archived,
       projectNames: widget.projectNames,
+      sectionLimit: kHomeRecentLimit,
     );
+    final sections = homeSectionsWithRecents(digest.sections);
 
     if (digest.isEmpty && _scanFailed) {
       return ErrorState(
@@ -203,7 +250,9 @@ class HomePaneState extends State<HomePane> {
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: HermesSpacing.xxl),
+        padding: EdgeInsets.only(
+          bottom: HermesSpacing.xxl + widget.bottomInset,
+        ),
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           if (_error != null) const _OfflineBanner(),
@@ -237,7 +286,7 @@ class HomePaneState extends State<HomePane> {
               ),
             ),
           if (!digest.isEmpty)
-            for (final section in digest.sections) ..._section(section),
+            for (final section in sections) ..._section(section),
         ],
       ),
     );

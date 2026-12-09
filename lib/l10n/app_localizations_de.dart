@@ -9,6 +9,27 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get all_servers => 'Alle Server';
+
+  @override
+  String server_menu(String label) {
+    return 'Server $label: wechseln oder Einstellungen';
+  }
+
+  @override
+  String get ask_hermes => 'Hermes fragen';
+
+  @override
+  String get search_chats_and_projects => 'Chats und Projekte durchsuchen';
+
+  @override
+  String get no_chats_or_projects_match =>
+      'Keine Chats oder Projekte gefunden.';
+
+  @override
+  String get new_chat_action => 'Neuer Chat';
+
+  @override
   String get summarizing_conversation => 'Unterhaltung wird zusammengefasst…';
 
   @override
@@ -25,9 +46,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String ai_searched_for(Object aiRewrittenQuery) {
     return 'KI hat gesucht: $aiRewrittenQuery';
   }
-
-  @override
-  String get ai_assisted_filing => 'KI-gestützte Ablage';
 
   @override
   String get api_key => 'API-Schlüssel';
@@ -131,10 +149,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get archived_quick_chats => 'Archivierte Schnellchats';
 
   @override
-  String get artifacts_attachments_and_generated_media =>
-      'Artefakte, Anhänge und generierte Medien';
-
-  @override
   String get ask_ai_to_find_a_conversation =>
       'KI bitten, eine Unterhaltung zu finden';
 
@@ -143,7 +157,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get assets_need_a_server_authoritative_assets_index_in_the_hermes =>
-      'Assets benötigen einen serverautoritativen Index im Hermes-Gateway, bevor sie pro Projekt angezeigt werden können.';
+      'Dateien und Medien aus den Chats dieses Projekts erscheinen hier, sobald Hermes das unterstützt.';
 
   @override
   String get assets_unavailable => 'Assets nicht verfügbar';
@@ -216,10 +230,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get browse_server_files => 'Serverdateien durchsuchen';
 
   @override
-  String get browse_the_miniserver_folders_behind_your_projects =>
-      'Durchsuche die miniserver-Ordner hinter deinen Projekten';
-
-  @override
   String get cancel => 'Abbrechen';
 
   @override
@@ -260,6 +270,32 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get chats_that_are_not_assigned_to_a_project =>
       'Chats, die keinem Projekt zugewiesen sind';
+
+  @override
+  String get more_files_subtitle => 'Ordner hinter deinen Projekten';
+
+  @override
+  String get more_archived_quick_subtitle =>
+      'Ältere Schnellchats, die du wiederherstellen kannst';
+
+  @override
+  String get more_assets_subtitle => 'Anhänge und Medien aus deinen Chats';
+
+  @override
+  String get more_memory_subtitle => 'Was Hermes sich über dich merkt';
+
+  @override
+  String get more_dashboard_subtitle => 'Alles Weitere im Web-Dashboard';
+
+  @override
+  String get not_available_yet => 'Noch nicht verfügbar';
+
+  @override
+  String get activity_empty_title => 'Gerade läuft nichts';
+
+  @override
+  String get activity_empty_body =>
+      'Chats, die gerade arbeiten oder auf dich warten, erscheinen hier.';
 
   @override
   String get chats_you_start_in_this_project_will_appear_here_on =>
@@ -545,10 +581,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cron_run => 'Cron-Ausführung';
 
   @override
-  String get cross_device_ordering_and_reversible_bulk_organization =>
-      'Geräteübergreifende Reihenfolge und umkehrbare Massenorganisation';
-
-  @override
   String get current_profile_default => 'Aktueller Profilstandard';
 
   @override
@@ -663,10 +695,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get durable_facts_hermes_keeps_about_you =>
-      'Dauerhafte Fakten, die Hermes über dich speichert';
-
-  @override
   String get durable_work_inside_one_of_your_projects_shared_with_desktop =>
       'Dauerhafte Arbeit in einem deiner Projekte, geteilt mit Desktop.';
 
@@ -709,10 +737,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get every_conversation_is_already_assigned_to_a_project =>
       'Jede Unterhaltung ist bereits einem Projekt zugewiesen.';
-
-  @override
-  String get everything_not_yet_native_in_the_authenticated_web_dashboard =>
-      'Alles, was noch nicht nativ ist, im authentifizierten Web-Dashboard';
 
   @override
   String get explain_the_attached_content_clearly =>
@@ -1063,20 +1087,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nav_projects => 'Projekte';
 
   @override
-  String get needs_a_correction_aware_filing_contract_in_the_hermes_gateway =>
-      'Erfordert einen korrekturfähigen Ablagevertrag im Hermes-Gateway.';
-
-  @override
   String get needs_a_reachable_hermes_dashboard_check_the_host_port_and =>
       'Erfordert ein erreichbares Hermes-Dashboard. Prüfe Host, Port und Zugangsdaten dieser Verbindung.';
-
-  @override
-  String get needs_a_server_authoritative_assets_index_in_the_hermes_gateway =>
-      'Erfordert einen serverautoritativen Assets-Index im Hermes-Gateway.';
-
-  @override
-  String get needs_durable_pin_ordering_batch_mutation_and_undo_contracts_in =>
-      'Erfordert dauerhafte Pin-Reihenfolge-, Batch-Mutations- und Undo-Verträge im Hermes-Gateway.';
 
   @override
   String get needs_you => 'Du wirst gebraucht';
@@ -1190,10 +1202,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get no_text_shared => 'Kein Text geteilt';
 
   @override
-  String get no_turn_is_blocked_in_flight_or_recently_finished_work =>
-      'Kein Turn ist blockiert, läuft oder wurde kürzlich abgeschlossen. Gestartete Arbeit erscheint hier.';
-
-  @override
   String get no_turn_needs_your_input_or_has_failed =>
       'Kein Turn braucht deine Eingabe oder ist fehlgeschlagen.';
 
@@ -1210,9 +1218,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nothing_here => 'Hier ist nichts';
-
-  @override
-  String get nothing_is_running => 'Nichts läuft';
 
   @override
   String get nothing_needs_you => 'Nichts braucht dich';
@@ -1264,9 +1269,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Optional. Für die Tabs Gedächtnis/Cron/Fähigkeiten/Einstellungen. Leer lassen, um den Standard-Dashboard-Port (9119) ohne Anmeldung zu verwenden.';
 
   @override
-  String get organization => 'Organisation';
-
-  @override
   String get other_answer => 'Andere Antwort';
 
   @override
@@ -1280,10 +1282,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get phone_or_tablet => 'Telefon oder Tablet';
-
-  @override
-  String get pin_batch_and_undo =>
-      'Anpinnen, Stapelverarbeitung und Rückgängig';
 
   @override
   String get plugin_notifications => 'Plugin-Benachrichtigungen';
@@ -1511,10 +1509,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get review_local_spaces => 'Lokale Bereiche überprüfen';
-
-  @override
-  String get review_or_promote_quick_chats_past_their_retention_period =>
-      'Schnellchats nach ihrer Aufbewahrungsfrist überprüfen oder hochstufen';
 
   @override
   String get review_the_attached_content => 'Überprüfe den angehängten Inhalt.';
@@ -1825,10 +1819,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get submitted_waiting_for_hermes => 'Gesendet, warte auf Hermes';
-
-  @override
-  String get suggest_projects_and_learn_from_your_corrections =>
-      'Projekte vorschlagen und aus deinen Korrekturen lernen';
 
   @override
   String get summarize_the_attached_content =>

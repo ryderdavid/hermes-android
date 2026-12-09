@@ -38,3 +38,16 @@ for all of it (owner decision 2026-12-09, epic bead `hmy-oed6`).
   docked toolbar), chosen for thumb reach.
 - Server switching behind an avatar follows the Claude/ChatGPT pattern; M3E has no account
   switcher component.
+
+## Implementation decisions (2026-12-09)
+
+- "Ask Hermes" starts a Quick chat (the unfiled mode, 72-hour archive) with the keyboard up.
+  Hermes has no third, plain chat mode, and asking which mode first would break "keyboard up".
+  The mode chooser stays on Chats' + button, and Project chats also start from a project.
+- Home's Recent list is the digest's resumable (14 days) and finished (7 days) chats merged,
+  newest first, up to 12. Needs you and Running stay above it, capped at 5 as before.
+- List and chat side by side starts at 840dp (M3's expanded window class), not at the 720dp rail
+  breakpoint: next to a 360dp list, a narrower chat cannot fit its own header. The unfolded
+  Fold8 is about 870dp at the owner's display size.
+- Tab slide: 260ms, shared X axis, 8% offset with a cross-fade, emphasized decelerate.
+
