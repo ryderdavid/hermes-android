@@ -71,6 +71,14 @@ class DesktopGatewayClient {
     _baseUrl,
   );
 
+  /// The gate round each socket was opened in, so a failure found after the
+  /// open (a coordinator rejecting the gateway) is counted against it.
+  final Expando<int> _socketRounds = Expando<int>();
+
+  /// HTTP 403 on the upgrade: the gateway's per-client admission refused it.
+  static bool _isRefusal(Object error) =>
+      error.toString().contains('status code: 403');
+
   /// Ends this client's wait in the gate early; set while it waits.
   void Function()? _releaseGateWait;
 
@@ -638,6 +646,7 @@ class DesktopGatewayClient {
           ticket: ticket,
           profile: _gatewayProfile,
         );
+        _socketRounds[client] = round;
         if (owned) _ownedSockets.add(client);
         _installAsyncEventBridge(client);
         _watchSocketHealth(client, round);
@@ -651,8 +660,14 @@ class DesktopGatewayClient {
         // gate closes the oldest past its live cap.
         if (client.isConnected) _gate.trackLive(client, client.close);
         return client;
-      } catch (_) {
-        if (!_closed) _gate.recordFailure(round);
+      } catch (error) {
+        if (!_closed) {
+          if (_isRefusal(error)) {
+            _gate.recordRefusal(round);
+          } else {
+            _gate.recordFailure(round);
+          }
+        }
         rethrow;
       }
     });
@@ -679,7 +694,12 @@ class DesktopGatewayClient {
         settling = null;
         _ownedSockets.remove(client);
         _gate.untrackLive(client);
-        if (young && !client.closedByClient) _gate.recordFailure(round);
+        if (client.lastCloseCode == 1013) {
+          // Accepted, then refused by the gateway's admission.
+          _gate.recordRefusal(round);
+        } else if (young && !client.closedByClient) {
+          _gate.recordFailure(round);
+        }
       }
       inherited?.call(connected);
     };
@@ -1099,6 +1119,10 @@ class DesktopGatewayClient {
             // coordinator cannot bypass the backoff. The client comes back
             // connected; the coordinator's own connect() is then a no-op.
             freshSocketFactory: _openGatedSocket,
+            onFreshSocketRejected: (client) {
+              final round = _socketRounds[client];
+              if (round != null) _gate.recordFailure(round);
+            },
           )
           ..onRuntimeBound = (localSessionId, runtimeSessionId) {
             _gatewaySessionIds[localSessionId] = runtimeSessionId;

@@ -5,6 +5,7 @@
 // After submitting a prompt, the server pushes stream events and finally
 // a JSON-RPC response with the same id.
 import 'model_progress.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -422,6 +423,11 @@ class WsClient {
   int _heartbeatSeq = 0;
   int _lastLivenessMs = 0;
 
+  int? _lastCloseCode;
+
+  /// The close code the server sent when this socket last closed, if any.
+  int? get lastCloseCode => _lastCloseCode;
+
   /// Connect to the WebSocket gateway.
   Future<void> connect() async {
     if (_connected) return;
@@ -446,6 +452,9 @@ class WsClient {
       (message) => _handleMessage(message, generation),
       onError: (_) => _handleClosedConnection(generation),
       onDone: () {
+        if (generation == _connectionGeneration) {
+          _lastCloseCode = channel.closeCode;
+        }
         _handleClosedConnection(generation);
       },
     );

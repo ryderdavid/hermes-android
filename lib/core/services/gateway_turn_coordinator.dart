@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:uuid/uuid.dart';
 
 import '../models/gateway_turn_contract.dart';
@@ -11,23 +12,35 @@ import 'gateway_turn_recovery.dart';
 import 'ws_client.dart';
 
 typedef GatewayTurnFreshSocketFactory = Future<WsClient> Function();
+
+/// Told when a coordinator rejects a socket the factory opened for it (the
+/// gateway's greeting or binding is unusable), so the opener can count it as
+/// a gateway failure: the coordinator closes the socket itself, and a close
+/// by its owner is otherwise not a failure (hmy-o2dr).
+typedef GatewayTurnFreshSocketRejected = void Function(WsClient client);
 typedef GatewayTurnIdFactory = String Function();
 typedef GatewayTurnClock = DateTime Function();
-typedef GatewayTurnStateCallback =
-    void Function(GatewayTurnRecoveryState state);
-typedef GatewayTurnSettledCallback =
-    void Function(GatewayTurnRecoveryState state);
+typedef GatewayTurnStateCallback = void Function(
+  GatewayTurnRecoveryState state,
+);
+typedef GatewayTurnSettledCallback = void Function(
+  GatewayTurnRecoveryState state,
+);
 
 /// Fired whenever `session.open` authoritatively binds a draft (local) session
 /// id to the server's durable stored id. Lets an owning layer reconcile
 /// server-side records after both first persistence and reconnect.
-typedef GatewayTurnSessionBoundCallback =
-    void Function(String localSessionId, String storedSessionId);
+typedef GatewayTurnSessionBoundCallback = void Function(
+  String localSessionId,
+  String storedSessionId,
+);
 
 /// Fired whenever a coordinator socket binds a local session to the live
 /// runtime id carried by server-request and event frames.
-typedef GatewayTurnRuntimeBoundCallback =
-    void Function(String localSessionId, String runtimeSessionId);
+typedef GatewayTurnRuntimeBoundCallback = void Function(
+  String localSessionId,
+  String runtimeSessionId,
+);
 
 enum GatewayTurnCoordinatorFailure {
   closed,
@@ -134,9 +147,14 @@ class GatewayTurnCoordinatorRegistry {
   final String endpointDigest;
   final GatewayTurnJournal journal;
   final GatewayTurnFreshSocketFactory freshSocketFactory;
+  final GatewayTurnFreshSocketRejected? onFreshSocketRejected;
   final GatewayTurnIdFactory uuidFactory;
   final GatewayTurnClock clock;
   final Map<String, GatewayTurnCoordinator> _coordinators = {};
+
+  /// One recovery at a time per session: concurrent calls share it instead
+  /// of each opening a socket (hmy-o2dr).
+  final Map<String, Future<List<GatewayTurnRecoveryState>>> _recovering = {};
   final Expando<bool> _leasedSockets = Expando<bool>();
   final Map<String, int> _sessionGenerations = {};
   final Map<String, _GatewayTurnSettledRegistration> _turnSettledListeners = {};
@@ -156,6 +174,7 @@ class GatewayTurnCoordinatorRegistry {
     required this.endpointDigest,
     required this.journal,
     required this.freshSocketFactory,
+    this.onFreshSocketRejected,
     GatewayTurnIdFactory? uuidFactory,
     GatewayTurnClock? clock,
   }) : uuidFactory = uuidFactory ?? const Uuid().v4,
@@ -293,6 +312,7 @@ class GatewayTurnCoordinatorRegistry {
                 localSessionId: localSessionId,
                 journal: journal,
                 freshSocketFactory: _leaseFreshSocket,
+                onFreshSocketRejected: onFreshSocketRejected,
                 uuidFactory: uuidFactory,
                 clock: clock,
               )
@@ -386,12 +406,26 @@ class GatewayTurnCoordinatorRegistry {
     await coordinator.detachAttachments(attachments);
   }
 
+  /// Recovers [localSessionId]'s pending turns. A call while one is already
+  /// running for the session joins it ([onState] of the first call observes
+  /// the turns): each separate call could otherwise open its own socket.
   Future<List<GatewayTurnRecoveryState>> recoverPending(
     String localSessionId, {
     GatewayTurnStateCallback? onState,
-  }) async {
-    final coordinator = await open(localSessionId);
-    return coordinator.recoverPending(onState: onState);
+  }) {
+    final running = _recovering[localSessionId];
+    if (running != null) return running;
+    final recovery = () async {
+      final coordinator = await open(localSessionId);
+      return coordinator.recoverPending(onState: onState);
+    }();
+    _recovering[localSessionId] = recovery;
+    recovery.whenComplete(() {
+      if (identical(_recovering[localSessionId], recovery)) {
+        _recovering.remove(localSessionId);
+      }
+    }).ignore();
+    return recovery;
   }
 
   Future<GatewayTurnRecoveryState> interrupt({
@@ -492,6 +526,23 @@ class _GatewayTurnSessionBoundRegistration {
 
 /// Serializes one local chat's open/submit/event/reconcile lifecycle.
 class GatewayTurnCoordinator {
+  /// Gateways whose greeting lacked turn recovery, by endpoint digest.
+  /// Until the entry expires a coordinator for that gateway fails at once,
+  /// as the gateway would, without opening a socket to ask again: on a stock
+  /// gateway every recovery call otherwise opened, greeted and closed a
+  /// fresh socket (hmy-o2dr).
+  static final Map<String, _StockGatewayMemo> _stockGateways = {};
+
+  /// How long a stock greeting is remembered; a gateway upgraded to turn
+  /// recovery is found again after this.
+  static Duration stockGatewayMemory = const Duration(minutes: 5);
+
+  @visibleForTesting
+  static void resetStockGatewayMemoryForTesting() {
+    _stockGateways.clear();
+    stockGatewayMemory = const Duration(minutes: 5);
+  }
+
   static const int maxSettledTombstones = GatewayTurnJournal.maxEntries;
 
   final String connectionId;
@@ -499,6 +550,7 @@ class GatewayTurnCoordinator {
   final String localSessionId;
   final GatewayTurnJournal journal;
   final GatewayTurnFreshSocketFactory freshSocketFactory;
+  final GatewayTurnFreshSocketRejected? onFreshSocketRejected;
   final GatewayTurnIdFactory uuidFactory;
   final GatewayTurnClock clock;
 
@@ -556,6 +608,7 @@ class GatewayTurnCoordinator {
     required this.localSessionId,
     required this.journal,
     required this.freshSocketFactory,
+    this.onFreshSocketRejected,
     required this.uuidFactory,
     required this.clock,
     this.submitAckTimeout = promptSubmitAckTimeout,
@@ -637,9 +690,8 @@ class GatewayTurnCoordinator {
         _settledTombstones.containsKey(clientTurnId)) {
       throw StateError('The coordinator UUID source returned an invalid ID.');
     }
-    var state = GatewayTurnRecoveryState.initial(
-      clientTurnId: clientTurnId,
-    ).markSubmissionStarted();
+    var state = GatewayTurnRecoveryState.initial(clientTurnId: clientTurnId)
+        .markSubmissionStarted();
     _states[clientTurnId] = state;
     if (onState != null) _observers[clientTurnId] = onState;
     _notifyTurnActivity();
@@ -967,6 +1019,22 @@ class GatewayTurnCoordinator {
       localSessionId: localSessionId,
     );
     _requireOperational();
+    final remembered = _stockGateways[endpointDigest];
+    if (remembered != null) {
+      if (clock().isBefore(remembered.until)) {
+        final failure = await _unsupportedReadyFailure(previous);
+        _requireOperational();
+        final cleanAbsence =
+            failure == GatewayTurnCoordinatorFailure.unsupportedCapability &&
+            remembered.lacksContractCleanly;
+        throw GatewayTurnCoordinatorException(
+          failure,
+          stockGateway: cleanAbsence,
+          reconnectReplay: cleanAbsence && remembered.offersReconnectReplay,
+        );
+      }
+      _stockGateways.remove(endpointDigest);
+    }
     final generatedMobileSessionId = previous == null;
     final mobileSessionId = previous?.mobileSessionId ?? uuidFactory();
     if (generatedMobileSessionId
@@ -1009,6 +1077,14 @@ class GatewayTurnCoordinator {
             GatewayTurnCoordinatorFailure.invalidResponse,
           );
         }
+        _stockGateways[endpointDigest] = _StockGatewayMemo(
+          until: clock().add(stockGatewayMemory),
+          lacksContractCleanly: _readyLacksRecoveryContractCleanly(
+            ready.failure,
+            readyFrame,
+          ),
+          offersReconnectReplay: _readyOffersReconnectReplay(readyFrame),
+        );
         final failure = await _unsupportedReadyFailure(previous);
         // The clean-absence label must never ride along with pending
         // durable turns: a stock gateway WITH pending turns is not a
@@ -1073,6 +1149,15 @@ class GatewayTurnCoordinator {
       if (identical(_client, client)) {
         _client = null;
         _runtimeBinding = null;
+      }
+      if (error is GatewayTurnCoordinatorException &&
+          error.failure != GatewayTurnCoordinatorFailure.closed) {
+        // The gateway answered but cannot serve this coordinator.
+        try {
+          onFreshSocketRejected?.call(client);
+        } catch (_) {
+          // Reporting cannot replace the open failure.
+        }
       }
       client.onConnectionChanged = null;
       client.onStreamEvent = null;
@@ -1817,12 +1902,14 @@ class GatewayTurnCoordinator {
   }) async {
     for (final receipt in attachments) {
       try {
-        final response = await client
-            .send('attachment.detach', <String, dynamic>{
-              'session_id': runtime.runtimeSessionId,
-              'version': GatewayTurnRecoveryCapability.promptSubmitVersion,
-              'attachment_id': receipt.attachmentId,
-            });
+        final response = await client.send(
+          'attachment.detach',
+          <String, dynamic>{
+            'session_id': runtime.runtimeSessionId,
+            'version': GatewayTurnRecoveryCapability.promptSubmitVersion,
+            'attachment_id': receipt.attachmentId,
+          },
+        );
         final result = _resultOrThrow('attachment.detach', response);
         if (result['detached'] != true ||
             result['attachment_id'] != receipt.attachmentId) {
@@ -2028,3 +2115,15 @@ bool _validMediaType(String value) =>
     value.length <= 256 &&
     value.trim() == value &&
     RegExp(r'^[a-z0-9!#$&^_.+-]+/[a-z0-9!#$&^_.+-]+$').hasMatch(value);
+
+class _StockGatewayMemo {
+  const _StockGatewayMemo({
+    required this.until,
+    required this.lacksContractCleanly,
+    required this.offersReconnectReplay,
+  });
+
+  final DateTime until;
+  final bool lacksContractCleanly;
+  final bool offersReconnectReplay;
+}

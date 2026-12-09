@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/artifacts/html_poster.dart';
 import 'package:hermes_android/core/services/gateway_open_tracker.dart';
 import 'package:hermes_android/core/services/gateway_reconnect_gate.dart';
+import 'package:hermes_android/core/services/gateway_turn_coordinator.dart';
 
 import 'support/fake_html_posters.dart';
 
@@ -19,6 +20,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   setUp(() {
     GatewayReconnectGate.resetForTesting();
     GatewayOpenTracker.resetForTesting();
+    GatewayTurnCoordinator.resetStockGatewayMemoryForTesting();
     GatewayReconnectGate.policy = GatewayReconnectPolicy(
       minOpenSpacing: Duration.zero,
     );
