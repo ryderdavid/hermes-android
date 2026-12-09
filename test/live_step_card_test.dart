@@ -315,18 +315,14 @@ void main() {
         ),
         findsOneWidget,
       );
-      final painter =
-          tester
-                  .widget<CustomPaint>(
-                    find.descendant(
-                      of: find.byKey(LiveStepCard.runningSegmentKey),
-                      matching: find.byType(CustomPaint),
-                    ),
-                  )
-                  .painter!
-              as IndeterminateLinearPainter;
-      expect(painter.color, scheme.primary);
-      expect(painter.trackColor, scheme.secondaryContainer);
+      final bar = tester.widget<LinearProgressIndicator>(
+        find.descendant(
+          of: find.byKey(LiveStepCard.runningSegmentKey),
+          matching: find.byType(LinearProgressIndicator),
+        ),
+      );
+      expect(bar.color, scheme.primary);
+      expect(bar.backgroundColor, scheme.secondaryContainer);
       expect(tester.hasRunningAnimations, isTrue);
 
       await pump(
