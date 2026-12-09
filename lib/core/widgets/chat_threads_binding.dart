@@ -562,33 +562,6 @@ class ChatThreadsBinding extends ChangeNotifier {
     );
   }
 
-  /// The Coordinator mode entry of the chat menu. Disabled, with the reason,
-  /// on a gateway that does not offer the mode.
-  PopupMenuEntry<String> buildMenuItem(BuildContext context) {
-    final l10n = context.l10n;
-    final available = coordinatorAvailable;
-    return CheckedPopupMenuItem<String>(
-      key: const Key('chat-menu-coordinator'),
-      value: menuValue,
-      enabled: available,
-      checked: coordinatorActive,
-      child: ListTile(
-        contentPadding: EdgeInsets.zero,
-        enabled: available,
-        title: Text(l10n.coordinator_mode),
-        // Before the gateway has said what it offers, nothing is claimed
-        // about it: "must be updated" would be a guess.
-        subtitle: available || support.known
-            ? Text(
-                available
-                    ? l10n.coordinator_mode_subtitle
-                    : l10n.coordinator_mode_unavailable,
-              )
-            : null,
-      ),
-    );
-  }
-
   static const menuValue = 'coordinator';
 
   /// Handles the menu item. Reports a gateway refusal in the app notice.
