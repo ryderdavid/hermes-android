@@ -478,8 +478,11 @@ allow it. The budget, ledger and 80% notice (GR15) count every allowed use.
 - **Route B:** the native surface tools. The route is allowed to stream
   (not ACP), the listener is attached when the tools are offered, and the
   adapter feeds deltas. If Gemini sends a call's arguments in one event,
-  the card simply appears whole; if in pieces, it streams. Guess: one
-  event for most calls. Task 5.6 measures it and records the row in the
+  the card simply appears whole; if in pieces, it streams. Measured
+  2026-12-08 (task 5.6, 6 live calls on neon, carbon and hydrogen): every
+  call's arguments arrived whole in one event, after thinking, about 0.5 s
+  before the stream ended; `streamFunctionCallArguments` changed nothing.
+  So on route B the card appears whole. Row recorded in the
   `surface-streaming` provider table.
 
 ### GR18. Locality

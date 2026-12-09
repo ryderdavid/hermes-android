@@ -119,7 +119,7 @@ Completes `surface-mcp-bridge` tasks 1.3 and 1.8; unblocks
 - [ ] 5.5 [gateway] Coordinator mode by default for new route-B chats;
   threads use the configured delegation route (GR16). Verify a delegated
   thread with no route named adds no ledger row.
-- [ ] 5.6 [gateway] Measure whether Gemini API tool calls arrive in pieces
+- [x] 5.6 [gateway] Measure whether Gemini API tool calls arrive in pieces
   (one logged `ui_render` per model tried) and add the row to the
   `surface-streaming` provider table (GR17).
 - [ ] 5.7 [gateway] `gemini.routes.get`, `gemini.routes.set`,
