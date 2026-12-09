@@ -4,52 +4,42 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 
-/// A Material 3 Expressive shape from the shape library, drawn as a polar
-/// curve `r(θ) = (1 + amplitude · cos(lobes · θ)) / (1 + amplitude)`.
+/// A Material 3 Expressive shape from material_ui's shape library
+/// ([MaterialShapes]), under the short names the app has always used.
 ///
-/// Flutter 3.44 ships no shape library (design D1, D2), so the few shapes the
-/// app uses are approximated this way: close enough to read as the M3E shapes
-/// at avatar and indicator sizes, and cheap to morph between.
-@immutable
-class ExpressiveShape {
-  const ExpressiveShape(
-    this.name,
-    this.lobes,
-    this.amplitude, [
-    this.rotation = 0,
-    this.aspect = 1,
-    this.squareness = 2,
-  ]);
+/// An enum so marks and borders built from it stay `const`; [polygon] is
+/// the library's [RoundedPolygon].
+enum ExpressiveShape {
+  cookie,
+  clover,
+  sunny,
+  burst,
+  flower,
+  soft,
+  cookie6,
+  cookie4,
+  clover8,
+  pentagon,
+  softBurst,
+  pill,
+  oval;
 
-  final String name;
-  final int lobes;
-  final double amplitude;
-
-  /// Height over width before [rotation]: below 1 squashes the outline into
-  /// an oval (with [squareness] 2) or a pill (higher [squareness]).
-  final double aspect;
-
-  /// The superellipse exponent squashed outlines follow: 2 is an ellipse,
-  /// higher flattens the sides towards a pill.
-  final double squareness;
-
-  /// Turn applied to every outline, in radians, so shapes like the 4-sided
-  /// cookie sit flat rather than on a point.
-  final double rotation;
-
-  static const cookie = ExpressiveShape('cookie', 9, 0.07);
-  static const clover = ExpressiveShape('clover', 4, 0.22);
-  static const sunny = ExpressiveShape('sunny', 8, 0.05);
-  static const burst = ExpressiveShape('burst', 12, 0.08);
-  static const flower = ExpressiveShape('flower', 6, 0.14);
-  static const soft = ExpressiveShape('soft', 4, 0.06);
-  static const cookie6 = ExpressiveShape('cookie6', 6, 0.09);
-  static const cookie4 = ExpressiveShape('cookie4', 4, 0.13, math.pi / 4);
-  static const clover8 = ExpressiveShape('clover8', 8, 0.15);
-  static const pentagon = ExpressiveShape('pentagon', 5, 0.08, -math.pi / 2);
-  static const softBurst = ExpressiveShape('softBurst', 10, 0.1);
-  static const pill = ExpressiveShape('pill', 0, 0, math.pi / 4, 0.62, 3.2);
-  static const oval = ExpressiveShape('oval', 0, 0, -math.pi / 4, 0.64);
+  /// The library shape this name stands for.
+  RoundedPolygon get polygon => switch (this) {
+    cookie => MaterialShapes.cookie9Sided,
+    clover => MaterialShapes.clover4Leaf,
+    sunny => MaterialShapes.sunny,
+    burst => MaterialShapes.burst,
+    flower => MaterialShapes.flower,
+    soft => MaterialShapes.square,
+    cookie6 => MaterialShapes.cookie6Sided,
+    cookie4 => MaterialShapes.cookie4Sided,
+    clover8 => MaterialShapes.clover8Leaf,
+    pentagon => MaterialShapes.pentagon,
+    softBurst => MaterialShapes.softBurst,
+    pill => MaterialShapes.pill,
+    oval => MaterialShapes.oval,
+  };
 
   /// Shapes used for project and connection marks, in assignment order.
   static const marks = [cookie, flower, clover, burst, sunny, soft];
@@ -81,52 +71,19 @@ class ExpressiveShape {
     oval,
   ];
 
-  /// The outline's radius at angle [a] (unturned), as a fraction of the
-  /// radius of the box it is drawn in.
-  double radiusAt(double a) {
-    final lobe = (1 + amplitude * math.cos(lobes * a)) / (1 + amplitude);
-    if (aspect == 1) return lobe;
-    final c = math.pow(math.cos(a).abs(), squareness);
-    final s = math.pow((math.sin(a) / aspect).abs(), squareness);
-    return lobe * math.pow(c + s, -1 / squareness).toDouble();
-  }
-
-  /// The outline inside [rect], starting at angle 0 and turned by [rotation]
-  /// radians.
+  /// The outline inside [rect] (centred in its shortest side, as
+  /// [MaterialShapeBorder] draws it), turned by [rotation] radians about the
+  /// centre.
   Path path(Rect rect, {double rotation = 0}) {
-    final center = rect.center;
-    final radius = rect.shortestSide / 2;
-    final path = Path();
-    const steps = 180;
-    for (var i = 0; i <= steps; i++) {
-      final a = i * 2 * math.pi / steps;
-      final r = radius * radiusAt(a);
-      final turn = a + rotation + this.rotation;
-      final p = center + Offset(math.cos(turn), math.sin(turn)) * r;
-      if (i == 0) {
-        path.moveTo(p.dx, p.dy);
-      } else {
-        path.lineTo(p.dx, p.dy);
-      }
-    }
-    return path..close();
+    final path = MaterialShapeBorder(shape: polygon).getOuterPath(rect);
+    if (rotation == 0) return path;
+    final c = rect.center;
+    final turn = Matrix4.identity()
+      ..translateByDouble(c.dx, c.dy, 0, 1)
+      ..rotateZ(rotation)
+      ..translateByDouble(-c.dx, -c.dy, 0, 1);
+    return path.transform(turn.storage);
   }
-
-  @override
-  bool operator ==(Object other) =>
-      other is ExpressiveShape &&
-      other.lobes == lobes &&
-      other.amplitude == amplitude &&
-      other.rotation == rotation &&
-      other.aspect == aspect &&
-      other.squareness == squareness;
-
-  @override
-  int get hashCode =>
-      Object.hash(lobes, amplitude, rotation, aspect, squareness);
-
-  @override
-  String toString() => 'ExpressiveShape.$name';
 }
 
 /// The Material 3 Expressive loading indicator's motion, to androidx
@@ -134,6 +91,10 @@ class ExpressiveShape {
 /// next shape of [ExpressiveShape.morphSequence] on a spring (damping ratio
 /// 0.6, stiffness 200) and turns a further quarter on the same spring, while
 /// the whole indicator turns once every [rotationPeriod] at a steady speed.
+///
+/// [ExpressiveLoadingIndicator] is the library's own indicator; this timing
+/// drives [ExpressiveMorphPainter], which busy [ShapeMark]s use to morph
+/// their fill under a glyph.
 abstract final class LoadingMotion {
   static const morphInterval = Duration(milliseconds: 650);
   static const rotationPeriod = Duration(milliseconds: 4666);
@@ -176,9 +137,15 @@ abstract final class LoadingMotion {
   }
 }
 
-/// Paints the Material 3 Expressive loading indicator at the time [clock]
-/// holds ([LoadingMotion]), repainting when it ticks without rebuilding the
-/// widget. Shared by [ExpressiveLoadingIndicator] and busy [ShapeMark]s.
+/// Paints the Material 3 Expressive loading morph at the time [clock] holds
+/// ([LoadingMotion]): material_ui's morph between consecutive
+/// [MaterialShapes] of [ExpressiveShape.morphSequence] (a lerp of two
+/// [MaterialShapeBorder]s), repainting when the clock ticks without
+/// rebuilding the widget.
+///
+/// Kept beside the library's loading indicator because a busy [ShapeMark]
+/// needs the morph as a filled background under a still glyph, and some
+/// screens need single still frames ([ExpressiveMorphPainter.still]).
 class ExpressiveMorphPainter extends CustomPainter {
   ExpressiveMorphPainter({
     required this.clock,
@@ -202,31 +169,54 @@ class ExpressiveMorphPainter extends CustomPainter {
   /// Time since the indicator started.
   Duration get elapsed => clock.value;
 
+  static final Map<ExpressiveShape, MaterialShapeBorder> _borders = {
+    for (final shape in ExpressiveShape.morphSequence)
+      shape: MaterialShapeBorder(shape: shape.polygon),
+  };
+
+  /// Shrinks every shape of the sequence alike so each fits the box at any
+  /// turn, as androidx `LoadingIndicator` and material_3_expressive do: the
+  /// smallest ratio of a shape's bounding box to the circle it sweeps.
+  static final double _fit = () {
+    const unit = Rect.fromLTWH(0, 0, 1, 1);
+    var fit = 1.0;
+    for (final border in _borders.values) {
+      final path = border.getOuterPath(unit);
+      final bounds = path.getBounds();
+      var reach = 0.0;
+      for (final metric in path.computeMetrics()) {
+        for (var d = 0.0; d <= metric.length; d += metric.length / 360) {
+          final p = metric.getTangentForOffset(d)!.position;
+          reach = math.max(reach, (p - unit.center).distance);
+        }
+      }
+      fit = math.min(fit, math.max(bounds.width, bounds.height) / (2 * reach));
+    }
+    return fit;
+  }();
+
   @override
   void paint(Canvas canvas, Size size) {
     final frame = LoadingMotion.frame(clock.value);
-    final from = frame.from;
-    final to = frame.to;
-    final t = frame.t;
+    final side = size.shortestSide * scale * _fit;
+    if (side <= 0) return;
     final center = size.center(Offset.zero);
-    final radius = size.shortestSide / 2 * scale;
-    final path = Path();
-    const steps = 144;
-    for (var i = 0; i <= steps; i++) {
-      final a = i * 2 * math.pi / steps;
-      final blend =
-          from.radiusAt(a - from.rotation) * (1 - t) +
-          to.radiusAt(a - to.rotation) * t;
-      final rr = radius * math.max(0.05, blend);
-      final turn = a + frame.turn;
-      final p = center + Offset(math.cos(turn), math.sin(turn)) * rr;
-      if (i == 0) {
-        path.moveTo(p.dx, p.dy);
-      } else {
-        path.lineTo(p.dx, p.dy);
-      }
-    }
-    canvas.drawPath(path..close(), Paint()..color = color);
+    // material_ui morphs one MaterialShapeBorder into another when lerped.
+    final border = ShapeBorder.lerp(
+      _borders[frame.from],
+      _borders[frame.to],
+      frame.t,
+    )!;
+    final turn = Matrix4.identity()
+      ..translateByDouble(center.dx, center.dy, 0, 1)
+      ..rotateZ(frame.turn)
+      ..translateByDouble(-center.dx, -center.dy, 0, 1);
+    final path = border
+        .getOuterPath(
+          Rect.fromCenter(center: center, width: side, height: side),
+        )
+        .transform(turn.storage);
+    canvas.drawPath(path, Paint()..color = color);
   }
 
   @override
@@ -278,36 +268,63 @@ mixin LoadingClock<T extends StatefulWidget> on State<T>, TickerProvider {
 }
 
 /// An [ExpressiveShape] as a [ShapeBorder], for `Material`, `ShapeDecoration`
-/// and clipping.
+/// and clipping: a `const` name for material_ui's [MaterialShapeBorder],
+/// which does the drawing and morphs when two of these are lerped.
 class ExpressiveShapeBorder extends OutlinedBorder {
   const ExpressiveShapeBorder(this.shape, {super.side});
 
   final ExpressiveShape shape;
+
+  /// The library border this stands for.
+  MaterialShapeBorder get material =>
+      MaterialShapeBorder(shape: shape.polygon, side: side);
+
+  static ShapeBorder? _asMaterial(ShapeBorder? border) =>
+      border is ExpressiveShapeBorder ? border.material : border;
 
   @override
   ExpressiveShapeBorder copyWith({BorderSide? side}) =>
       ExpressiveShapeBorder(shape, side: side ?? this.side);
 
   @override
-  EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.width);
+  EdgeInsetsGeometry get dimensions => material.dimensions;
 
   @override
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
-      shape.path(rect.deflate(side.width));
+      material.getInnerPath(rect, textDirection: textDirection);
 
   @override
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
-      shape.path(rect);
+      material.getOuterPath(rect, textDirection: textDirection);
 
   @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
-    if (side.style == BorderStyle.none || side.width == 0) return;
-    canvas.drawPath(shape.path(rect.deflate(side.width / 2)), side.toPaint());
-  }
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) =>
+      material.paint(canvas, rect, textDirection: textDirection);
 
   @override
   ShapeBorder scale(double t) =>
       ExpressiveShapeBorder(shape, side: side.scale(t));
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) {
+    if (t == 1) return this;
+    return material.lerpFrom(_asMaterial(a), t);
+  }
+
+  @override
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) {
+    if (t == 0) return this;
+    return material.lerpTo(_asMaterial(b), t);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ExpressiveShapeBorder &&
+      other.shape == shape &&
+      other.side == side;
+
+  @override
+  int get hashCode => Object.hash(shape, side);
 }
 
 /// A container role pairing used to fill a [ShapeMark].
