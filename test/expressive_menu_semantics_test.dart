@@ -44,7 +44,7 @@ void main() {
       tester.getSemantics(find.text('Beta')),
       // The library's row also repeats its label (row label plus the
       // merged text); only the state is checked here.
-      containsSemantics(
+      isSemantics(
         isSelected: true,
         hasSelectedState: true,
         isInMutuallyExclusiveGroup: true,
@@ -53,11 +53,11 @@ void main() {
     );
     expect(
       tester.getSemantics(find.text('Alpha')),
-      containsSemantics(isSelected: false, hasSelectedState: true),
+      isSemantics(isSelected: false, hasSelectedState: true),
     );
     expect(
       tester.getSemantics(find.text('Spoken replies')),
-      containsSemantics(isChecked: true, hasCheckedState: true),
+      isSemantics(isChecked: true, hasCheckedState: true),
     );
     handle.dispose();
   });
