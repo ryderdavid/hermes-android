@@ -13,6 +13,7 @@ import 'context_window_ring.dart';
 import 'floating_composer.dart';
 import 'reply_quote_view.dart';
 import 'voice_composer_controls.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// The chat message input: a floating card detached from the screen edges.
@@ -513,9 +514,7 @@ class _ChatComposerState extends State<ChatComposer> {
     icon: const Icon(HermesIcons.stopFill),
     onPressed: widget.onStop,
     tooltip: context.l10n.stop_response,
-    style: composerControlStyle(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-    ),
+    style: composerControlStyle(shapeVariant: ButtonShapeVariant.square),
   );
 
   /// Send, or Steer while a turn runs: the same busy path, where the

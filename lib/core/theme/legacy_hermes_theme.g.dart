@@ -553,10 +553,12 @@ ThemeData hermesTheme(Brightness brightness, {ColorScheme? colorScheme}) {
     fontFamilyFallback: HermesTypography.uiFamilyFallback(brightness),
   );
 
-  // Material 3 buttons: 40dp tall, 24dp side padding, fully rounded, inside a
-  // 48dp touch target. Colors come from each button type's M3 defaults.
+  // Filled, elevated and outlined buttons and icon buttons use material_ui's
+  // Material 3 Expressive variant: its small size (40dp tall, inside a 48dp
+  // touch target), round shape that morphs on press, and colours from each
+  // button type's defaults. Text and segmented buttons have no Expressive
+  // variant yet and keep the Material 3 40dp stadium.
   const buttonMinimumSize = Size(64, 40);
-  const buttonPadding = EdgeInsets.symmetric(horizontal: 24);
   const buttonShape = StadiumBorder();
 
   // Filled text fields: tonal container, no resting outline, a primary
@@ -591,26 +593,13 @@ ThemeData hermesTheme(Brightness brightness, {ColorScheme? colorScheme}) {
       centerTitle: false,
       systemOverlayStyle: hermesSystemUiStyle(scheme),
     ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: buttonMinimumSize,
-        padding: buttonPadding,
-        shape: buttonShape,
-      ),
+    filledButtonTheme: const FilledButtonThemeData(
     ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        minimumSize: buttonMinimumSize,
-        padding: buttonPadding,
-        shape: buttonShape,
-      ),
+    elevatedButtonTheme: const ElevatedButtonThemeData(
     ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        minimumSize: buttonMinimumSize,
-        padding: buttonPadding,
-        shape: buttonShape,
-      ),
+    outlinedButtonTheme: const OutlinedButtonThemeData(
+    ),
+    iconButtonTheme: const IconButtonThemeData(
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(

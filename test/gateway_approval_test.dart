@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_3_expressive/material_3_expressive.dart'
+    show M3ETooltip;
 import 'package:hermes_android/core/models/gateway_approval.dart';
 import 'package:hermes_android/core/widgets/gateway_approval_dialog.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
@@ -158,7 +160,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('echo fixture'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('approval-once')));
+      await tester.tap(find.text('Allow once'));
       await tester.pumpAndSettle();
 
       expect(sentChoice, GatewayApprovalChoice.once);
@@ -185,12 +187,12 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byKey(const Key('approval-always')));
+      await tester.tap(find.text('Always allow'));
       await tester.pump();
       expect(sends, 0);
       expect(find.text('Confirm always allow'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('approval-always')));
+      await tester.tap(find.text('Confirm always allow'));
       await tester.pump();
       expect(sends, 1);
     });
@@ -227,25 +229,25 @@ void main() {
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.byKey(const Key('approval-deny')), findsOneWidget);
       // The narrowest grant is the primary half; broader ones wait in the menu.
-      expect(find.byKey(const Key('approval-once')), findsOneWidget);
-      expect(find.byKey(const Key('approval-session')), findsNothing);
-      expect(find.byKey(const Key('approval-always')), findsNothing);
+      expect(find.text('Allow once'), findsOneWidget);
+      expect(find.text('Allow for this session'), findsNothing);
+      expect(find.text('Always allow'), findsNothing);
 
-      await tester.tap(find.byKey(const Key('approval-more')));
+      await tester.tap(_m3eTooltip('More ways to allow'));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('approval-session')), findsOneWidget);
+      expect(find.text('Allow for this session'), findsOneWidget);
       expect(
         find.text('Allow matching commands until this Hermes session ends.'),
         findsOneWidget,
       );
 
       // "Always" from the menu still asks for a second, deliberate tap.
-      await tester.tap(find.byKey(const Key('approval-always')));
+      await tester.tap(find.text('Always allow'));
       await tester.pumpAndSettle();
       expect(sent, isEmpty);
       expect(find.text('Confirm always allow'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('approval-always')));
+      await tester.tap(find.text('Confirm always allow'));
       await tester.pumpAndSettle();
       expect(sent, [GatewayApprovalChoice.always]);
       expect(find.byType(BottomSheet), findsNothing);
@@ -299,7 +301,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byKey(const Key('approval-once')));
+      await tester.tap(find.text('Allow once'));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('approval-error')), findsOneWidget);
@@ -307,3 +309,8 @@ void main() {
     });
   });
 }
+
+/// The split button's menu half, found by the library tooltip it carries.
+Finder _m3eTooltip(String message) => find.byWidgetPredicate(
+  (widget) => widget is M3ETooltip && widget.message == message,
+);
