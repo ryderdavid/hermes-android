@@ -14,6 +14,11 @@
   release and meets both packages' minimums (material_ui 1.13 and
   material_3_expressive 1.2.4 need 3.47+).
 
+- **Android build tools.** Flutter 3.50's Gradle plugin refuses Gradle
+  below 9.3.1, the Android Gradle Plugin below 9.1.1 and Kotlin below
+  2.4.10. The project moves to the 3.50.2 templates' versions: Gradle
+  9.5.0, AGP 9.3.1, Kotlin 2.4.20.
+
 ## Syncing from upstream
 
 Upstream (`rusty4444/hermes-android`) still tests on Flutter 3.44 with the
