@@ -9,6 +9,9 @@ import '../theme/hermes_icons.dart';
 /// Identifies the server avatar in a [HermesPageHeader].
 const Key kHermesServerAvatarKey = Key('hermes-server-avatar');
 
+/// Key on the server menu's surface while it is open.
+const Key kHermesServerMenuKey = Key('hermes-server-menu');
+
 /// The one header every main tab draws (OpenSpec app-shell-polish, "Shared
 /// main-tab header"): the tab title left-aligned in the emphasized headline
 /// style, the tab's own actions, then the server avatar. No back arrow: the
@@ -90,52 +93,60 @@ class HermesServerAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    // The shared Expressive grouped menu: servers, then Settings, as two
-    // rounded segments; the current server a filled pill, not a greyed row.
-    return MenuAnchor(
-      style: ExpressiveMenu.anchorStyle(),
-      alignmentOffset: ExpressiveMenu.anchorOffset(),
-      menuChildren: ExpressiveMenuGroup.layout([
-        [
-          for (final server in servers)
-            MenuItemButton(
-              key: ValueKey('server-menu-${server.id}'),
-              style: ExpressiveMenu.itemStyle(
-                context,
-                selected: server.id == connection.id,
-              ),
-              leadingIcon: ShapeMark(
-                style: MarkStyle.forKey(server.id),
-                label: server.label,
-                size: 24,
-              ),
-              // Picking the current server just closes the menu.
-              onPressed: server.id == connection.id
-                  ? () {}
-                  : () => onSwitch(server),
-              child: Text(server.label),
-            ),
-          MenuItemButton(
-            style: ExpressiveMenu.itemStyle(context),
-            leadingIcon: const Icon(HermesIcons.dns),
-            onPressed: onAllServers,
-            child: Text(l10n.all_servers),
-          ),
-        ],
-        [
-          MenuItemButton(
-            style: ExpressiveMenu.itemStyle(context),
-            leadingIcon: const Icon(HermesIcons.settings),
-            onPressed: onSettings,
-            child: Text(l10n.settings),
-          ),
-        ],
-      ]),
-      builder: (context, controller, _) => IconButton(
+    // The app's Expressive menu (as in the thread picker and Copy pill):
+    // servers, then Settings, on one surface that unfolds from the avatar;
+    // the current server a filled pill, not a greyed row.
+    return Builder(
+      builder: (trigger) => IconButton(
         key: kHermesServerAvatarKey,
         tooltip: l10n.server_menu(connection.label),
-        onPressed: () =>
-            controller.isOpen ? controller.close() : controller.open(),
+        onPressed: () => showExpressiveMenu(
+          trigger,
+          menuKey: kHermesServerMenuKey,
+          sections: (context, close) => [
+            [
+              for (final server in servers)
+                MenuItemButton(
+                  key: ValueKey('server-menu-${server.id}'),
+                  style: ExpressiveMenu.itemStyle(
+                    context,
+                    selected: server.id == connection.id,
+                  ),
+                  leadingIcon: ShapeMark(
+                    style: MarkStyle.forKey(server.id),
+                    label: server.label,
+                    size: 24,
+                  ),
+                  onPressed: () {
+                    close();
+                    // Picking the current server just closes the menu.
+                    if (server.id != connection.id) onSwitch(server);
+                  },
+                  child: Text(server.label),
+                ),
+              MenuItemButton(
+                style: ExpressiveMenu.itemStyle(context),
+                leadingIcon: const Icon(HermesIcons.dns),
+                onPressed: () {
+                  close();
+                  onAllServers();
+                },
+                child: Text(l10n.all_servers),
+              ),
+            ],
+            [
+              MenuItemButton(
+                style: ExpressiveMenu.itemStyle(context),
+                leadingIcon: const Icon(HermesIcons.settings),
+                onPressed: () {
+                  close();
+                  onSettings();
+                },
+                child: Text(l10n.settings),
+              ),
+            ],
+          ],
+        ),
         icon: ShapeMark(
           style: MarkStyle.forKey(connection.id),
           label: connection.label,

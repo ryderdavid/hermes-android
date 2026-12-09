@@ -45,6 +45,7 @@ import '../widgets/hermes_components.dart';
 import '../widgets/hermes_shell.dart';
 import '../widgets/hermes_page_header.dart';
 import '../widgets/home_dock.dart';
+import '../widgets/chat_composer.dart';
 import '../widgets/floating_composer.dart';
 import '../widgets/home_pane.dart';
 import '../widgets/more_pane.dart';
@@ -135,10 +136,12 @@ Widget buildWorkspaceChatScreen({
   bool autofocusComposer = false,
   String? initialComposerText,
   List<AttachmentDraft> initialAttachmentDrafts = const [],
+  ChatOpenAction openAction = ChatOpenAction.none,
   GatewayTurnApplicationController? turnApplicationController,
 }) {
   return ChatScreen(
     autofocusComposer: autofocusComposer,
+    openAction: openAction,
     connection: connection,
     session: session,
     projectId: projectId,
@@ -314,7 +317,10 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
   final _homeScroll = ScrollController();
 
   /// The dock layer's measured height (dock plus its margins).
-  double _homeDockHeight = HomeDock.layerHeight;
+  double _homeDockHeight = ChatComposer.foldedLayerHeight;
+
+  /// Never typed into: Home's composer is a launcher (see [ChatComposer]).
+  final TextEditingController _homeComposerText = TextEditingController();
 
   /// The last known attention/running signals. Home ranks with these; an
   /// empty value simply means everything falls back to `Continue working`.
@@ -844,7 +850,10 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     }
   }
 
-  Future<void> _startQuickChat({bool autofocusComposer = false}) async {
+  Future<void> _startQuickChat({
+    bool autofocusComposer = false,
+    ChatOpenAction openAction = ChatOpenAction.none,
+  }) async {
     await _initialization;
     if (!mounted) return;
     final draft = buildNewChatDraft(
@@ -866,7 +875,11 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
       } catch (_) {}
     }
     if (!mounted) return;
-    await _finishNewChat(draft, autofocusComposer: autofocusComposer);
+    await _finishNewChat(
+      draft,
+      autofocusComposer: autofocusComposer,
+      openAction: openAction,
+    );
   }
 
   Future<void> _startSharedChat(AndroidSharePayload payload) async {
@@ -954,6 +967,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
   @override
   void dispose() {
     _homeScroll.dispose();
+    _homeComposerText.dispose();
     _homeGeneration++;
     // Only tear down what this screen created; an injected repository stays
     // owned by whoever supplied it.
@@ -1102,12 +1116,45 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
                 if (size.height == _homeDockHeight) return;
                 setState(() => _homeDockHeight = size.height);
               },
-              child: HomeDock(
-                // "Ask Hermes" is the fastest way in: an unfiled Quick chat,
-                // keyboard up. Project chats start from Chats' + or a project.
-                onCompose: () =>
+              // The chat's own composer, folded, as a launcher: its field opens
+              // an unfiled Quick chat with the keyboard up, + and the mic
+              // open it picking an attachment or listening. Search sits in
+              // its trailing controls as one of its own buttons. Project
+              // chats start from Chats' + or a project.
+              child: ChatComposer(
+                key: kHomeComposerKey,
+                availableHeight: MediaQuery.sizeOf(context).height,
+                textController: _homeComposerText,
+                textEnabled: true,
+                attachments: const [],
+                attachmentsBusy: false,
+                onMoveAttachment: (_, _) {},
+                onRetryAttachment: (_) {},
+                onRemoveAttachment: (_) {},
+                voiceComposer: null,
+                onStartVoice: () => unawaited(
+                  _startQuickChat(openAction: ChatOpenAction.voice),
+                ),
+                onAttach: () => unawaited(
+                  _startQuickChat(openAction: ChatOpenAction.attach),
+                ),
+                streaming: false,
+                onSend: null,
+                onStop: () {},
+                onLaunch: () =>
                     unawaited(_startQuickChat(autofocusComposer: true)),
-                onSearch: () => unawaited(_openHomeSearch()),
+                foldedHint: context.l10n.ask_hermes,
+                showSend: false,
+                extraTrailing: [
+                  ComposerIconButton(
+                    buttonKey: kHomeDockSearchKey,
+                    icon: HermesIcons.search,
+                    onPressed: () => unawaited(_openHomeSearch()),
+                    semanticsLabel: context.l10n.search_chats_and_projects,
+                    tooltip: context.l10n.search_chats_and_projects,
+                  ),
+                  const SizedBox(width: 2),
+                ],
               ),
             ),
           ],
@@ -1197,6 +1244,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     bool autofocusComposer = false,
     String? initialComposerText,
     List<AttachmentDraft> initialAttachmentDrafts = const [],
+    ChatOpenAction openAction = ChatOpenAction.none,
   }) async {
     final report = widget.onOpenSession;
     if (report != null) {
@@ -1235,6 +1283,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
             projectWorkingDirectory: projectWorkingDirectory,
             isQuickChat: isQuickChat,
             autofocusComposer: autofocusComposer,
+            openAction: openAction,
             initialComposerText: initialComposerText,
             initialAttachmentDrafts: initialAttachmentDrafts,
             turnApplicationController: widget.turnApplicationController,
@@ -1478,6 +1527,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
     bool autofocusComposer = false,
     String? initialComposerText,
     List<AttachmentDraft> initialAttachmentDrafts = const [],
+    ChatOpenAction openAction = ChatOpenAction.none,
   }) async {
     if (draft.projectId != null) {
       final hasFolder =
@@ -1505,6 +1555,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
       autofocusComposer: autofocusComposer,
       initialComposerText: initialComposerText,
       initialAttachmentDrafts: initialAttachmentDrafts,
+      openAction: openAction,
     );
   }
 

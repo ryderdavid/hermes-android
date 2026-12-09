@@ -34,3 +34,5 @@ was cut off, and the dock did not look like the chat composer.
   cron, chat, session list (5), spaces, workspace sessions (2), project detail (2) and projects
   pane, plus the MenuAnchor menus in expressive/buttons.dart, message selection and the chat
   model sheet.
+- Superseded before archive: the server menu's grouped-segment style is replaced by the app's
+  Expressive menu in `real-menu-dock`, and its requirement is dropped from this change.

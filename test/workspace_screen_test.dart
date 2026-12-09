@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/widgets/chat_composer.dart';
 import 'package:hermes_android/core/widgets/approval_notice.dart';
 import 'package:hermes_android/core/expressive/expressive.dart';
 import 'package:hermes_android/core/models/attachment_draft.dart';
@@ -587,14 +588,43 @@ void main() {
       );
       await settle(tester);
 
-      await tester.tap(find.byKey(kHomeDockComposeKey));
+      await tester.tap(_homeComposerField());
       await settle(tester);
 
       expect(find.byType(NewChatSheet), findsNothing);
       final chat = tester.widget<ChatScreen>(find.byType(ChatScreen));
       expect(chat.isQuickChat, isTrue);
       expect(chat.autofocusComposer, isTrue);
+      expect(chat.openAction, ChatOpenAction.none);
     });
+
+    for (final (name, icon, action) in [
+      ('mic', HermesIcons.mic, ChatOpenAction.voice),
+      ('+', HermesIcons.add, ChatOpenAction.attach),
+    ]) {
+      testWidgets(
+        "Home's $name opens a Quick chat that starts ${action.name}",
+        (tester) async {
+          await _pump(
+            tester,
+            connection: _connection(desktopGatewayUrl: 'https://host:8642'),
+            repository: await _repository([]),
+            sessions: const [],
+          );
+          await settle(tester);
+          await tester.tap(
+            find.descendant(
+              of: find.byKey(kHomeComposerKey),
+              matching: find.byIcon(icon),
+            ),
+          );
+          await settle(tester);
+          final chat = tester.widget<ChatScreen>(find.byType(ChatScreen));
+          expect(chat.isQuickChat, isTrue);
+          expect(chat.openAction, action);
+        },
+      );
+    }
 
     testWidgets('the header lifts to surfaceContainer when content scrolls '
         'under it, and matches the page at rest', (tester) async {
@@ -629,9 +659,8 @@ void main() {
       expect(headerColor(), scheme.surfaceContainer);
     });
 
-    testWidgets('the dock wears the chat composer card\'s exact boundary', (
-      tester,
-    ) async {
+    testWidgets('Home\'s composer is the chat\'s own composer, folded, with '
+        'search as one of its buttons', (tester) async {
       await _pump(
         tester,
         connection: _connection(desktopGatewayUrl: 'https://host:8642'),
@@ -639,27 +668,34 @@ void main() {
         sessions: const [],
       );
       await settle(tester);
-      final scheme = Theme.of(
-        tester.element(find.byType(HomeDock)),
-      ).colorScheme;
-      final decorations = tester
-          .widgetList<DecoratedBox>(
-            find.descendant(
-              of: find.byType(HomeDock),
-              matching: find.byType(DecoratedBox),
-            ),
-          )
-          .map((box) => box.decoration)
-          .toList();
 
-      expect(decorations, contains(FloatingComposerCard.decorationFor(scheme)));
+      final composer = find.byKey(kHomeComposerKey);
+      expect(tester.widget(composer), isA<ChatComposer>());
+      // Folded: the one-row preview shows, the field never takes focus.
       expect(
-        decorations,
-        contains(
-          FloatingComposerCard.decorationFor(scheme, shape: BoxShape.circle),
+        find.descendant(
+          of: composer,
+          matching: find.byKey(ComposerTextField.foldedPreviewKey),
         ),
+        findsOneWidget,
       );
-      // The chat composer's own band and fade sit behind the dock.
+      // Search is a composer button (same ripple, shape and colour).
+      expect(
+        find.ancestor(
+          of: find.byKey(kHomeDockSearchKey),
+          matching: find.byType(ComposerIconButton),
+        ),
+        findsOneWidget,
+      );
+      // Nothing to send from a launcher.
+      expect(
+        find.descendant(
+          of: composer,
+          matching: find.byType(ComposerSendButton),
+        ),
+        findsNothing,
+      );
+      // The chat composer's own band and fade sit behind it.
       expect(find.byKey(FloatingComposerLayer.bandKey), findsOneWidget);
       expect(find.byKey(FloatingComposerLayer.bandFadeKey), findsOneWidget);
     });
@@ -687,7 +723,7 @@ void main() {
       final lastChild = find
           .descendant(of: list.first, matching: find.byType(Text))
           .last;
-      final dockTop = tester.getTopLeft(find.byType(HomeDock)).dy;
+      final dockTop = tester.getTopLeft(find.byKey(ChatComposer.cardKey)).dy;
       expect(
         tester.getBottomLeft(lastChild).dy,
         lessThanOrEqualTo(dockTop - FloatingComposerLayer.bandFadeHeight + 1),
@@ -707,9 +743,7 @@ void main() {
       expect(IconTheme.of(tester.element(icon)).color, scheme.primary);
     });
 
-    testWidgets('the server menu is an Expressive grouped menu', (
-      tester,
-    ) async {
+    testWidgets("the server menu is the app's Expressive menu", (tester) async {
       await _pump(
         tester,
         connection: _connection(desktopGatewayUrl: 'https://host:8642'),
@@ -720,13 +754,27 @@ void main() {
       await tester.tap(find.byKey(kHermesServerAvatarKey));
       await settle(tester);
 
-      // Servers and Settings are two rounded groups, no divider line.
-      expect(find.byType(ExpressiveMenuGroup), findsNWidgets(2));
+      // One Expressive menu surface that unfolds from the avatar; servers
+      // and Settings separated by space, no divider line.
+      final menuFinder = find.byKey(kHermesServerMenuKey);
+      expect(menuFinder, findsOneWidget);
       expect(
-        find.descendant(
-          of: find.byType(ExpressiveMenuGroup),
-          matching: find.byType(Divider),
+        find.ancestor(
+          of: menuFinder,
+          matching: find.byType(ExpressiveMenuSurface),
         ),
+        findsNothing,
+      );
+      expect(tester.widget(menuFinder), isA<ExpressiveMenuSurface>());
+      expect(
+        find.ancestor(
+          of: menuFinder,
+          matching: find.byType(ExpressiveMenuTransition),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: menuFinder, matching: find.byType(Divider)),
         findsNothing,
       );
       // The current server is a filled pill at full strength, not disabled.
@@ -739,15 +787,15 @@ void main() {
       ).colorScheme;
       expect(
         current.style?.backgroundColor?.resolve({}),
-        scheme.tertiaryContainer,
+        scheme.secondaryContainer,
       );
       expect(
         current.style?.foregroundColor?.resolve({}),
-        scheme.onTertiaryContainer,
+        scheme.onSecondaryContainer,
       );
       // Anchored under the avatar, end edges aligned.
       final avatar = tester.getRect(find.byKey(kHermesServerAvatarKey));
-      final menu = tester.getRect(find.byType(ExpressiveMenuGroup).first);
+      final menu = tester.getRect(menuFinder);
       expect(menu.right, moreOrLessEquals(avatar.right, epsilon: 1));
       expect(menu.top, greaterThanOrEqualTo(avatar.bottom));
     });
@@ -761,7 +809,7 @@ void main() {
       );
       await settle(tester);
 
-      expect(find.byType(HomeDock), findsOneWidget);
+      expect(find.byKey(kHomeComposerKey), findsOneWidget);
       expect(find.byType(FloatingActionButton), findsNothing);
       expect(find.byKey(kWorkspaceInboxButtonKey), findsOneWidget);
     });
@@ -1052,12 +1100,13 @@ void main() {
     await settle(tester);
 
     expect(find.byType(HomeSearchSheet), findsOneWidget);
-    expect(
-      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
-      isTrue,
+    final searchField = find.descendant(
+      of: find.byType(HomeSearchSheet),
+      matching: find.byType(EditableText),
     );
+    expect(tester.widget<EditableText>(searchField).focusNode.hasFocus, isTrue);
 
-    await tester.enterText(find.byType(EditableText), 'search');
+    await tester.enterText(searchField, 'search');
     await settle(tester);
     Finder inSheet(String text) => find.descendant(
       of: find.byType(HomeSearchSheet),
@@ -1861,7 +1910,7 @@ void main() {
       await settle(tester);
 
       // Home starts chats from its dock; the chooser lives on Chats.
-      expect(find.byKey(kHomeDockComposeKey), findsOneWidget);
+      expect(find.byKey(kHomeComposerKey), findsOneWidget);
       expect(find.byKey(kWorkspaceNewChatButtonKey), findsNothing);
 
       await tester.tap(find.text(HermesDestination.chats.label(l10n)).last);
@@ -2548,3 +2597,8 @@ void main() {
     });
   });
 }
+
+Finder _homeComposerField() => find.descendant(
+  of: find.byKey(kHomeComposerKey),
+  matching: find.byKey(const Key('chat-message-composer')),
+);

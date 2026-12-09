@@ -61,6 +61,10 @@ class ChatComposer extends StatefulWidget {
     this.replyQuote,
     this.onRemoveReplyQuote,
     this.focusNode,
+    this.onLaunch,
+    this.foldedHint,
+    this.extraTrailing = const [],
+    this.showSend = true,
     super.key,
   });
 
@@ -76,7 +80,9 @@ class ChatComposer extends StatefulWidget {
   final void Function(AttachmentDraft draft) onRetryAttachment;
   final void Function(AttachmentDraft draft) onRemoveAttachment;
 
-  final VoiceComposerController voiceComposer;
+  /// Dictation into this composer; null where the composer cannot dictate
+  /// itself (Home's launcher hands the mic to the chat it opens).
+  final VoiceComposerController? voiceComposer;
   final VoidCallback? onStartVoice;
   final VoidCallback? onAttach;
 
@@ -108,6 +114,29 @@ class ChatComposer extends StatefulWidget {
   /// Focus of the message field; the composer makes its own when null.
   /// While the field does not have focus the composer folds to one row.
   final FocusNode? focusNode;
+
+  /// Launcher: the composer stays folded and is not typed into here; a tap
+  /// on its field calls [onLaunch] (Home opens a new chat ready to type).
+  final VoidCallback? onLaunch;
+
+  /// The folded field's text with an empty draft; defaults to the "tap to
+  /// type" hint.
+  final String? foldedHint;
+
+  /// Controls placed before Voice in the trailing slot, built from the
+  /// composer's own buttons ([ComposerIconButton]).
+  final List<Widget> extraTrailing;
+
+  /// Whether Send/Steer shows. A launcher has nothing to send.
+  final bool showSend;
+
+  /// Height of the folded composer with its card margins, before any
+  /// navigation inset: one 48dp row inside the card padding.
+  static const double foldedLayerHeight =
+      FloatingComposerCard.topMargin +
+      2 * FloatingComposerCard.cardPadding +
+      48 +
+      FloatingComposerCard.bottomMargin;
 
   /// Distance from the screen's side edges to the card.
   static const double sideMargin = FloatingComposerCard.sideMargin;
@@ -216,10 +245,13 @@ class _ChatComposerState extends State<ChatComposer> {
   /// (attachment drafts, a reply quote, dictation) would be
   /// hidden by the one-row shape.
   bool get _folded =>
-      !_focus.hasFocus &&
-      widget.attachments.isEmpty &&
-      widget.replyQuote == null &&
-      !widget.voiceComposer.listening;
+      widget.onLaunch != null ||
+      (!_focus.hasFocus &&
+          widget.attachments.isEmpty &&
+          widget.replyQuote == null &&
+          !_listening);
+
+  bool get _listening => widget.voiceComposer?.listening ?? false;
 
   @override
   Widget build(BuildContext context) {
@@ -268,11 +300,12 @@ class _ChatComposerState extends State<ChatComposer> {
                     ),
                   if (widget.attachments.isNotEmpty)
                     _buildAttachmentTray(context),
-                  if (widget.voiceComposer.listening)
+                  if (widget.voiceComposer case final voice?
+                      when voice.listening)
                     VoiceComposerIndicator(
-                      controller: widget.voiceComposer,
-                      onStop: () => unawaited(widget.voiceComposer.stop()),
-                      onCancel: () => unawaited(widget.voiceComposer.cancel()),
+                      controller: voice,
+                      onStop: () => unawaited(voice.stop()),
+                      onCancel: () => unawaited(voice.cancel()),
                     ),
                 ],
               ),
@@ -300,7 +333,9 @@ class _ChatComposerState extends State<ChatComposer> {
                 minHeight: compact || folded ? 48 : ChatComposer.fieldMinHeight,
                 focusNode: _focus,
                 folded: folded,
-                foldedHint: context.l10n.composer_tap_to_type,
+                foldedHint:
+                    widget.foldedHint ?? context.l10n.composer_tap_to_type,
+                onLaunch: widget.onLaunch,
               ),
             ),
             leading: [_buildAttachButton(context)],
@@ -360,16 +395,17 @@ class _ChatComposerState extends State<ChatComposer> {
       _buildStopButton(context),
       const SizedBox(width: 2),
     ],
-    if (!widget.voiceComposer.listening) ...[
+    ...widget.extraTrailing,
+    if (!_listening) ...[
       VoiceComposerStartButton(
         enabled: widget.onStartVoice != null,
         onPressed: widget.onStartVoice ?? () {},
         size: ChatComposer.controlSize,
         tonal: true,
       ),
-      const SizedBox(width: 2),
+      if (widget.showSend) const SizedBox(width: 2),
     ],
-    _buildSendButton(context),
+    if (widget.showSend) _buildSendButton(context),
   ];
 
   Widget _buildAttachButton(BuildContext context) => ComposerIconButton(

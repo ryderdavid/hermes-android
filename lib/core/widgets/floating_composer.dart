@@ -43,17 +43,10 @@ class FloatingComposerCard extends StatelessWidget {
 
   static const double cardRadius = 28;
 
-  /// The card's boundary and shadow. Shared with Home's dock (composer pill
-  /// and search button) so the two cannot drift apart.
-  static BoxDecoration decorationFor(
-    ColorScheme scheme, {
-    BoxShape shape = BoxShape.rectangle,
-  }) => BoxDecoration(
+  /// The card's boundary and shadow.
+  static BoxDecoration decorationFor(ColorScheme scheme) => BoxDecoration(
     color: scheme.surfaceContainerLow,
-    shape: shape,
-    borderRadius: shape == BoxShape.circle
-        ? null
-        : BorderRadius.circular(cardRadius),
+    borderRadius: BorderRadius.circular(cardRadius),
     border: Border.all(
       color: scheme.outlineVariant.withValues(alpha: 0.35),
       width: 0.5,
@@ -253,6 +246,7 @@ class ComposerTextField extends StatefulWidget {
     this.focusNode,
     this.folded = false,
     this.foldedHint,
+    this.onLaunch,
     super.key,
   });
 
@@ -278,6 +272,10 @@ class ComposerTextField extends StatefulWidget {
 
   /// Preview text while folded with an empty draft; defaults to [hintText].
   final String? foldedHint;
+
+  /// Launcher: the field is read-only and never takes focus; a tap calls
+  /// this instead.
+  final VoidCallback? onLaunch;
 
   /// Key of the folded one-line preview.
   static const Key foldedPreviewKey = Key('composer-folded-preview');
@@ -417,7 +415,11 @@ class _ComposerTextFieldState extends State<ComposerTextField> {
                 key: widget.textFieldKey,
                 controller: widget.controller,
                 focusNode: widget.focusNode,
-                onTap: _onTap,
+                onTap: widget.onLaunch ?? _onTap,
+                readOnly: widget.onLaunch != null,
+                showCursor: widget.onLaunch == null,
+                enableInteractiveSelection: widget.onLaunch == null,
+                canRequestFocus: widget.onLaunch == null,
                 decoration: InputDecoration(
                   hintText: widget.hintText,
                   filled: false,
