@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/widgets/chat_composer.dart';
 import 'package:hermes_android/core/widgets/approval_notice.dart';
@@ -552,7 +553,7 @@ void main() {
       expect(find.text('chat:s1'), findsOneWidget);
       // The list and the rail stay on screen beside the chat.
       expect(find.text('Roadmap slice'), findsOneWidget);
-      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(M3ENavigationRail), findsOneWidget);
       expect(
         tester.getTopLeft(find.text('chat:s1')).dx,
         greaterThan(tester.getTopRight(find.text('Roadmap slice')).dx),
@@ -575,7 +576,7 @@ void main() {
       await settle(tester);
 
       expect(find.text('chat:s1'), findsOneWidget);
-      expect(find.byType(NavigationRail), findsNothing);
+      expect(find.byType(M3ENavigationRail), findsNothing);
     });
 
     testWidgets('Ask Hermes opens a Quick chat with the keyboard up', (
@@ -1715,7 +1716,7 @@ void main() {
     );
     await settle(tester);
 
-    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(M3ENavigationRail), findsOneWidget);
   });
 
   testWidgets('disposing the screen does not leak the repository stream', (

@@ -32,7 +32,9 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:flutter/services.dart';
+
 import 'model_progress_line.dart';
 import '../chat_icons/chat_mark.dart';
 import '../expressive/buttons.dart';
@@ -48,19 +50,25 @@ import '../services/projects_repository.dart';
 import '../theme/hermes_theme.dart';
 import '../utils/relative_time.dart';
 import 'hermes_components.dart';
-import 'hermes_shell.dart' show HermesShell;
+import 'hermes_shell.dart'
+    show HermesNavigationTheme, HermesShell, hermesNavigationSemanticLabel;
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+
 import 'approval_notice.dart';
 import '../expressive/loading.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Reads one project's chats. Mirrors `ProjectsRepository.projectSessions` so
 /// the screen can be driven by a fake in tests without a gateway.
-typedef ProjectSessionsLoader =
-    Future<ProjectSessionsView> Function({required bool refresh});
-typedef ProjectSessionMover =
-    Future<String?> Function(Session session, String? projectId);
+typedef ProjectSessionsLoader = Future<ProjectSessionsView> Function({
+  required bool refresh,
+});
+typedef ProjectSessionMover = Future<String?> Function(
+  Session session,
+  String? projectId,
+);
 typedef ProjectRenamer = Future<void> Function(String name);
 typedef ProjectArchiver = Future<void> Function();
 typedef ProjectDeleter = Future<void> Function();
@@ -643,17 +651,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       bottomNavigationBar: useRail || keyboardOpen
           ? null
           : _buildBottomChrome(context, showNavigation: showBar),
-      floatingActionButton: showNewChat
-          ? FloatingActionButton.extended(
-              key: kProjectNewChatButtonKey,
-              onPressed: () async {
-                await widget.onNewChat?.call();
-                if (mounted) await _load(refresh: true);
-              },
-              icon: const Icon(HermesIcons.add),
-              label: Text(context.l10n.new_chat_2),
-            )
-          : null,
+      floatingActionButton: showNewChat ? _buildNewChatButton(context) : null,
     );
 
     return PopScope(
@@ -686,35 +684,74 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     );
   }
 
-  /// The unfolded navigation: a full-height rail on the leading edge, styled
-  /// by `hermesTheme`'s rail theme like the main shell's. It scrolls rather
-  /// than overflowing in a short landscape window.
-  Widget _buildRail(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: IntrinsicHeight(
-            child: NavigationRail(
-              key: kProjectNavigationRailKey,
-              selectedIndex: _destination.index,
-              onDestinationSelected: (index) =>
-                  _selectDestination(ProjectDestination.values[index]),
-              labelType: NavigationRailLabelType.all,
-              destinations: [
-                for (final destination in ProjectDestination.values)
-                  NavigationRailDestination(
-                    icon: Icon(destination.icon, key: destination.navKey),
-                    selectedIcon: Icon(
-                      destination.selectedIcon,
-                      key: destination.navKey,
-                    ),
-                    label: Text(destination.label(context.l10n)),
-                  ),
-              ],
-            ),
-          ),
+  /// New chat: the M3E small extended FAB in the primary container colour.
+  Widget _buildNewChatButton(BuildContext context) {
+    final label = context.l10n.new_chat_2;
+    Future<void> newChat() async {
+      await widget.onNewChat?.call();
+      if (mounted) await _load(refresh: true);
+    }
+
+    // The library speaks only the label's first word ("New"), on top of the
+    // label text itself; this keeps one whole announcement and the tap.
+    return Semantics(
+      key: kProjectNewChatButtonKey,
+      container: true,
+      button: true,
+      label: label,
+      onTap: newChat,
+      excludeSemantics: true,
+      // Past 1.5x the label would push the button off a cover screen: the
+      // library sizes it to its content and does not shrink the label.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.5,
+        child: M3EExtendedFab(
+          label: label,
+          icon: const Icon(HermesIcons.add),
+          onPressed: newChat,
         ),
+      ),
+    );
+  }
+
+  /// A destination's spoken label, with its position, as on the main shell.
+  String _destinationSemantics(
+    BuildContext context,
+    ProjectDestination destination,
+  ) => hermesNavigationSemanticLabel(
+    context,
+    label: destination.label(context.l10n),
+    index: destination.index,
+    count: ProjectDestination.values.length,
+  );
+
+  /// The unfolded navigation: a full-height M3E rail on the leading edge,
+  /// with the main shell's selection style. It scrolls its destinations
+  /// itself rather than overflowing in a short landscape window.
+  Widget _buildRail(BuildContext context) {
+    return HermesNavigationTheme(
+      child: M3ENavigationRail(
+        key: kProjectNavigationRailKey,
+        type: M3ENavigationRailType.alwaysCollapse,
+        selectedIndex: _destination.index,
+        onDestinationSelected: (index) =>
+            _selectDestination(ProjectDestination.values[index]),
+        sections: [
+          M3ENavigationRailSection(
+            destinations: [
+              for (final destination in ProjectDestination.values)
+                M3ENavigationRailDestination(
+                  icon: Icon(destination.icon, key: destination.navKey),
+                  selectedIcon: Icon(
+                    destination.selectedIcon,
+                    key: destination.navKey,
+                  ),
+                  label: destination.label(context.l10n),
+                  semanticLabel: _destinationSemantics(context, destination),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -852,9 +889,15 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
               ),
             )
           else
-            PopupMenuButton<String>(
-              icon: const Icon(HermesIcons.moreVert),
-              tooltip: context.l10n.project_actions,
+            M3EMenu(
+              position: M3EMenuAnchorPosition.bottomEnd,
+              anchorBuilder: (context, open) => IconButton(
+                icon: const Icon(HermesIcons.moreVert),
+                tooltip: context.l10n.project_actions,
+                onPressed: open,
+              ),
+              // Acted on once the menu has closed, so a dialog never opens
+              // under it.
               onSelected: (action) {
                 switch (action) {
                   case 'rename':
@@ -865,35 +908,23 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                     _confirmDelete();
                 }
               },
-              itemBuilder: (context) => [
+              children: [
                 if (widget.onRenameProject != null)
-                  PopupMenuItem<String>(
+                  M3EMenuEntry(
                     value: 'rename',
-                    child: Text(context.l10n.rename_project),
+                    label: context.l10n.rename_project,
                   ),
                 if (widget.onArchiveProject != null)
-                  PopupMenuItem<String>(
+                  M3EMenuEntry(
                     value: 'archive',
-                    child: Text(context.l10n.archive_project),
+                    label: context.l10n.archive_project,
                   ),
                 if (widget.onDeleteProject != null)
-                  PopupMenuItem<String>(
+                  M3EMenuEntry(
                     value: 'delete',
-                    child: Row(
-                      children: [
-                        Icon(
-                          HermesIcons.delete,
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                        const SizedBox(width: HermesSpacing.sm),
-                        Text(
-                          context.l10n.delete_project,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                      ],
-                    ),
+                    label: context.l10n.delete_project,
+                    leading: const Icon(HermesIcons.delete),
+                    isDestructive: true,
                   ),
               ],
             ),
@@ -907,11 +938,11 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     required bool showNavigation,
   }) {
     final media = MediaQuery.of(context);
-    final background = Theme.of(
-      context,
-    ).colorScheme.surfaceContainer.withAlpha(255);
-    // Let NavigationBar's SafeArea reserve the largest inset once, even
-    // when edge-to-edge reports the gesture area separately from padding.
+    final background = Theme.of(context).colorScheme.surfaceContainer
+        .withAlpha(255);
+    // Reserve the largest bottom inset once, even when edge-to-edge reports
+    // the gesture area separately from padding. The M3E bar's own safe area
+    // reads only the view padding, so the bar sits above this inset instead.
     final bottom = math.max(
       media.systemGestureInsets.bottom,
       math.max(media.viewPadding.bottom, media.padding.bottom),
@@ -924,23 +955,42 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         child: SizedBox(height: bottom),
       );
     }
-    return MediaQuery(
-      data: media.copyWith(padding: media.padding.copyWith(bottom: bottom)),
-      child: NavigationBar(
-        key: kProjectNavigationBarKey,
-        backgroundColor: background,
-        selectedIndex: _destination.index,
-        onDestinationSelected: (index) =>
-            _selectDestination(ProjectDestination.values[index]),
-        destinations: [
-          for (final destination in ProjectDestination.values)
-            NavigationDestination(
-              key: destination.navKey,
-              icon: Icon(destination.icon),
-              selectedIcon: Icon(destination.selectedIcon),
-              label: destination.label(context.l10n),
-            ),
-        ],
+    return ColoredBox(
+      color: background,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: bottom),
+        child: HermesNavigationTheme(
+          barLabels: [
+            for (final destination in ProjectDestination.values)
+              destination.label(context.l10n),
+          ],
+          child: M3ENavigationBar(
+            key: kProjectNavigationBarKey,
+            size: M3ENavBarSize.small,
+            // Vertical items at every bar width: five horizontal items overflow
+            // a 600-719dp bar (the library does not shrink them), and the rail
+            // takes over from 720dp.
+            autoLayout: false,
+            indicatorStyle: M3ENavBarIndicatorStyle.none,
+            safeArea: false,
+            backgroundColor: background,
+            selectedIndex: _destination.index,
+            onDestinationSelected: (index) =>
+                _selectDestination(ProjectDestination.values[index]),
+            destinations: [
+              for (final destination in ProjectDestination.values)
+                M3ENavigationBarDestination(
+                  icon: Icon(destination.icon, key: destination.navKey),
+                  selectedIcon: Icon(
+                    destination.selectedIcon,
+                    key: destination.navKey,
+                  ),
+                  label: destination.label(context.l10n),
+                  semanticLabel: _destinationSemantics(context, destination),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -1298,7 +1348,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                       ),
                       title: child.label,
                       subtitle: child.path,
-                      subtitleMaxLines: 3,
                       minHeight: 64,
                       trailing: child.children.isEmpty
                           ? null
@@ -1442,9 +1491,8 @@ class _FilterNote extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: scheme.onSurfaceVariant),
           ),
         ),
         TextButton(
@@ -1604,9 +1652,8 @@ class _Breadcrumbs extends StatelessWidget {
                     selected: true,
                     child: Text(
                       chain[i].label,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.labelLarge?.copyWith(color: scheme.onSurface),
+                      style: Theme.of(context).textTheme.labelLarge
+                          ?.copyWith(color: scheme.onSurface),
                     ),
                   ),
                 ),
@@ -1875,21 +1922,24 @@ class _SessionCard extends StatelessWidget {
           // one of its items rather than a one-off trailing icon.
           if (onMove != null) ...[
             const SizedBox(width: HermesSpacing.xs),
-            PopupMenuButton<String>(
-              key: Key('session-actions-${session.id}'),
-              icon: const Icon(HermesIcons.moreVert),
-              tooltip: context.l10n.chat_actions,
+            M3EMenu(
+              position: M3EMenuAnchorPosition.bottomEnd,
+              anchorBuilder: (context, open) => IconButton(
+                key: Key('session-actions-${session.id}'),
+                icon: const Icon(HermesIcons.moreVert),
+                tooltip: context.l10n.chat_actions,
+                onPressed: open,
+              ),
               onSelected: (action) {
                 switch (action) {
                   case 'move':
                     onMove!();
                 }
               },
-              itemBuilder: (_) => [
-                PopupMenuItem(
-                  key: Key('move-session-${session.id}'),
+              children: [
+                M3EMenuEntry(
                   value: 'move',
-                  child: Text(context.l10n.move_to_project),
+                  label: context.l10n.move_to_project,
                 ),
               ],
             ),

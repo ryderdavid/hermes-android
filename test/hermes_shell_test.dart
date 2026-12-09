@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -169,52 +170,96 @@ void main() {
       expect(find.text('pane:home'), findsNothing);
     });
 
+    // nav-accent-selection: no pill; the selected icon and label are
+    // primary, the label semibold. Read from what is drawn, not from a theme
+    // object, so the check holds whichever component draws it.
+    void expectAccent(
+      WidgetTester tester,
+      Finder nav,
+      HermesDestination selected,
+    ) {
+      final scheme = _testTheme(Brightness.dark).colorScheme;
+      for (final destination in HermesDestination.values) {
+        final isSelected = destination == selected;
+        final icon = find.descendant(
+          of: nav,
+          matching: find.byIcon(
+            isSelected ? destination.selectedIcon : destination.icon,
+          ),
+        );
+        expect(
+          IconTheme.of(tester.element(icon)).color,
+          isSelected ? scheme.primary : scheme.onSurfaceVariant,
+          reason: destination.name,
+        );
+        final label = tester.widget<Text>(
+          find.descendant(
+            of: nav,
+            matching: find.text(destination.label(l10n)),
+          ),
+        );
+        expect(
+          label.style!.color,
+          isSelected ? scheme.primary : scheme.onSurfaceVariant,
+          reason: destination.name,
+        );
+        if (isSelected) expect(label.style!.fontWeight, FontWeight.w600);
+      }
+    }
+
     testWidgets('marks the selected destination with primary, no pill', (
       tester,
     ) async {
       await _pumpShell(tester);
-      final scheme = _testTheme(Brightness.dark).colorScheme;
-      // The theme the bar actually reads, after the shell's own wrapper.
-      final bar = NavigationBarTheme.of(
-        tester.element(find.byType(NavigationDestination).first),
-      );
-      const sel = {WidgetState.selected};
-      expect(bar.indicatorColor!.a, 0);
-      expect(bar.iconTheme!.resolve(sel)!.color, scheme.primary);
-      expect(bar.iconTheme!.resolve(const {})!.color, scheme.onSurfaceVariant);
-      final label = bar.labelTextStyle!.resolve(sel)!;
-      expect(label.color, scheme.primary);
-      expect(label.fontWeight, FontWeight.w600);
+      final bar = find.byType(M3ENavigationBar);
       expect(
-        bar.labelTextStyle!.resolve(const {})!.color,
-        scheme.onSurfaceVariant,
+        tester.widget<M3ENavigationBar>(bar).indicatorStyle,
+        M3ENavBarIndicatorStyle.none,
       );
-      final rail = _testTheme(Brightness.dark).navigationRailTheme;
-      expect(rail.useIndicator, isFalse);
-      expect(rail.selectedIconTheme!.color, scheme.primary);
-      expect(rail.selectedLabelTextStyle!.fontWeight, FontWeight.w600);
+      expectAccent(tester, bar, HermesDestination.home);
     });
+
+    testWidgets('the rail marks the selection the same way', (tester) async {
+      await _pumpShell(
+        tester,
+        size: const Size(900, 700),
+        initial: HermesDestination.projects,
+      );
+      final rail = find.byType(M3ENavigationRail);
+      final railTheme = M3ETheme.of(
+        tester.element(
+          find.descendant(of: rail, matching: find.byType(Icon)).first,
+        ),
+      ).navigationRailTheme;
+      expect(railTheme.activeIndicatorColor!.a, 0);
+      expectAccent(tester, rail, HermesDestination.projects);
+    });
+
+    /// The scale of the M3E selection pop on [destination]'s selected icon:
+    /// the nearest Transform above it.
+    double popScale(WidgetTester tester, HermesDestination destination) =>
+        tester
+            .widget<Transform>(
+              find
+                  .ancestor(
+                    of: find.byIcon(destination.selectedIcon),
+                    matching: find.byType(Transform),
+                  )
+                  .first,
+            )
+            .transform
+            .storage[0];
 
     testWidgets('the selected icon springs only after a tap', (tester) async {
       await _pumpShell(tester);
-      expect(find.byType(HermesSelectionSpring), findsNothing);
+      expect(popScale(tester, HermesDestination.home), 1.0);
 
       await tester.tap(find.text('Projects'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 16));
-      expect(find.byType(HermesSelectionSpring), findsOneWidget);
-      double scale() => tester
-          .widget<Transform>(
-            find.descendant(
-              of: find.byType(HermesSelectionSpring),
-              matching: find.byType(Transform),
-            ),
-          )
-          .transform
-          .storage[0];
-      expect(scale(), lessThan(1.0));
+      expect(popScale(tester, HermesDestination.projects), lessThan(1.0));
       await tester.pumpAndSettle();
-      expect(scale(), closeTo(1.0, 0.001));
+      expect(popScale(tester, HermesDestination.projects), closeTo(1.0, 0.001));
     });
 
     testWidgets('no spring when animations are disabled', (tester) async {
@@ -227,13 +272,7 @@ void main() {
       await tester.tap(find.text('Chats'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 16));
-      final t = tester.widget<Transform>(
-        find.descendant(
-          of: find.byType(HermesSelectionSpring),
-          matching: find.byType(Transform),
-        ),
-      );
-      expect(t.transform.storage[0], 1.0);
+      expect(popScale(tester, HermesDestination.chats), closeTo(1.0, 0.001));
     });
 
     testWidgets('tabs slide on a shared X axis and finish within 300ms', (
@@ -351,15 +390,15 @@ void main() {
     testWidgets('uses a bottom bar on a phone width', (tester) async {
       await _pumpShell(tester, size: const Size(360, 720));
 
-      expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.byType(NavigationRail), findsNothing);
+      expect(find.byType(M3ENavigationBar), findsOneWidget);
+      expect(find.byType(M3ENavigationRail), findsNothing);
     });
 
     testWidgets('uses a side rail on a tablet width', (tester) async {
       await _pumpShell(tester, size: const Size(900, 700));
 
-      expect(find.byType(NavigationRail), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(M3ENavigationRail), findsOneWidget);
+      expect(find.byType(M3ENavigationBar), findsNothing);
     });
 
     testWidgets('the rail keeps navigation working', (tester) async {
@@ -404,7 +443,7 @@ void main() {
               final para = tester.renderObject<RenderParagraph>(
                 find
                     .descendant(
-                      of: find.byType(NavigationBar),
+                      of: find.byType(M3ENavigationBar),
                       matching: find.text(label),
                     )
                     .first,
@@ -412,15 +451,10 @@ void main() {
               final variations = para.text.style!.fontVariations;
               if (variations != null) {
                 narrowed.add('$locale@$width');
-                expect(
-                  variations.firstWhere((v) => v.axis == 'wdth').value,
-                  lessThan(100),
-                );
-                // The explicit list keeps the label's weight on the wght axis.
-                expect(
-                  variations.firstWhere((v) => v.axis == 'wght').value,
-                  para.text.style!.fontWeight!.value,
-                );
+                // Only the width axis: the label's FontWeight keeps driving
+                // the wght axis (selected labels stay semibold).
+                expect(variations.map((v) => v.axis), ['wdth']);
+                expect(variations.single.value, lessThan(100));
               }
               if (locale.languageCode == 'en') {
                 // English already fits: no narrowing.
@@ -489,7 +523,7 @@ void main() {
       await _pumpShell(tester, brightness: Brightness.light);
 
       expect(tester.takeException(), isNull);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(M3ENavigationBar), findsOneWidget);
     });
 
     testWidgets('destination labels are exposed to screen readers', (
@@ -561,7 +595,7 @@ void main() {
       tester,
     ) async {
       await _pumpShell(tester);
-      final bar = find.byType(NavigationBar);
+      final bar = find.byType(M3ENavigationBar);
       expectNavGlyphs(tester, bar, HermesDestination.home);
 
       await tester.tap(find.text(HermesDestination.chats.label(l10n)));
@@ -577,7 +611,7 @@ void main() {
       );
       expectNavGlyphs(
         tester,
-        find.byType(NavigationRail),
+        find.byType(M3ENavigationRail),
         HermesDestination.projects,
       );
     });
