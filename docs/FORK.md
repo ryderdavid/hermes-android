@@ -41,6 +41,21 @@ upstream churns most (`chat_screen.dart`, `main.dart`) are touched only where
 a widget was extracted (`lib/core/widgets/chat_composer.dart`) or a color
 replaced by a scheme role.
 
+### Toolchain difference (Flutter 3.50.2 and material_ui)
+
+The fork builds with Flutter 3.50.2 and imports Material from the
+`material_ui` package; upstream still tests on 3.44.0 with the bundled
+library (OpenSpec `material-ui-library`). After pulling upstream in:
+
+1. Merge upstream as it is, in its own commit.
+2. In a second commit, run
+   `dart fix --apply --code=migrate_design_widgets` on the files the merge
+   touched, then `flutter analyze` and the tests on 3.50.2.
+3. A new upstream dependency still on the bundled library goes behind
+   `LegacyMaterialBridge` (`lib/core/theme/legacy_material.dart`).
+4. After changing `hermes_theme.dart`, run
+   `dart run tools/gen_legacy_theme.dart`.
+
 After a rebase, re-run the golden tests; an upstream layout change shows up
 there first:
 
