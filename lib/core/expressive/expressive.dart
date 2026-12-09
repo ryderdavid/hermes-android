@@ -3,7 +3,7 @@
 library;
 
 export 'buttons.dart';
-export 'large_header.dart';
+export 'large_app_bar.dart';
 export 'loading.dart';
 export 'menu.dart';
 export 'segmented_list.dart';

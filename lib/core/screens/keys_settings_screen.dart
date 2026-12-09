@@ -18,12 +18,15 @@ import '../widgets/hermes_components.dart';
 import '../widgets/key_sheet.dart';
 import '../widgets/settings_group.dart';
 import 'key_detail_screen.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// An action on a slot: add or replace its key, or sign in. The pages
 /// reload the slot after it returns.
-typedef KeySlotAction =
-    Future<void> Function(BuildContext context, KeySlot slot);
+typedef KeySlotAction = Future<void> Function(
+  BuildContext context,
+  KeySlot slot,
+);
 
 /// Opens the add/replace sheet (keys-settings 3.3) for [slot].
 Future<void> replaceKeySlot(
@@ -184,7 +187,7 @@ class _KeysSettingsScreenState extends State<KeysSettingsScreen> {
     final theme = Theme.of(context);
     final list = _list;
     return Scaffold(
-      appBar: AppBar(),
+      appBar: largeFlexibleAppBar(context, title: l10n.keys_title),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           HermesSpacing.lg,
@@ -193,10 +196,6 @@ class _KeysSettingsScreenState extends State<KeysSettingsScreen> {
           HermesSpacing.xl,
         ),
         children: [
-          LargeHeader(
-            title: l10n.keys_title,
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, HermesSpacing.sm),
-          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, HermesSpacing.xl),
             child: Text(
