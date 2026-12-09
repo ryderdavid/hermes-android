@@ -171,7 +171,31 @@ void main() {
         await matchGolden(tester, 'screens/${pane.name}_${variant.name}.png');
       });
     }
+  }
 
+  // The unfolded workspace: the expressive rail (expressive-navigation).
+  for (final variant in goldenMatrix.take(3)) {
+    testWidgets('home unfolded ${variant.name}', (tester) async {
+      final repository = await fixtureProjects('golden-unfolded');
+      await pumpGolden(
+        tester,
+        WorkspaceScreen(
+          connection: _connection('golden-unfolded'),
+          repositoryFactory: (_) => repository,
+          testSessionsHttpClient: FixtureGateway(),
+        ),
+        variant: variant,
+        size: const Size(884, 1000),
+        settle: false,
+      );
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      await matchGolden(tester, 'screens/home_unfolded_${variant.name}.png');
+    });
+  }
+
+  for (final variant in goldenMatrix) {
     testWidgets('chat ${variant.name}', (tester) async {
       await pumpGolden(
         tester,
