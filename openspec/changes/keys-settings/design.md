@@ -49,7 +49,7 @@ Plugins may add slots through the published plugin API (one call), never by core
 their existing health probe).
 
 ### D4. Writes go to 1Password, then the mapping, then a reload
-Saving a key: create or update the vault item (title = slot display name, one concealed field
+Saving a key: create or update the vault item (title = `hermes_<ENV_VAR>`, e.g. `hermes_YNAB_API_KEY`, so the vault shows the item is Hermes's (owner decision 2026-12-08; ownership is still the tag and field, not the title), one concealed field
 `credential`, tags `hermes`, slot id), then set `secrets.onepassword.env[NAME] = op://…`, then
 re-resolve that one name in the running gateway and reconnect only its owner. No full gateway
 restart. If any step fails, nothing earlier is left half-applied: a new item that could not be
