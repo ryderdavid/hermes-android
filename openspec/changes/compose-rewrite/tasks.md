@@ -15,22 +15,22 @@ Epic `hmy-ip8t`; close beads with "spec: compose-rewrite".
 - [x] 2.5 Unit tests for URL parsing, event mapping, history mapping and the controller
 
 ## 3. Shell (hmy-ip8t.3)
-- [ ] 3.1 Navigation 3 back stack, NavigationSuiteScaffold, list-detail on wide windows
-- [ ] 3.2 Welcome, add/edit server with verification, servers list
+- [x] 3.1 Navigation 3 back stack, NavigationSuiteScaffold, list-detail on wide windows
+- [x] 3.2 Welcome, add/edit server with verification, servers list
 
 ## 4. Chat (hmy-ip8t.4)
-- [ ] 4.1 Transcript: messages, markdown and code, reasoning, tool rows and detail sheet
-- [ ] 4.2 Request cards: approval, clarify, secret
-- [ ] 4.3 Composer: send/stop, attachments, model sheet; header with title and context
+- [x] 4.1 Transcript: messages, markdown and code, reasoning, tool rows and detail sheet
+- [x] 4.2 Request cards: approval, clarify, secret
+- [x] 4.3 Composer: send/stop, attachments, model sheet; header with title and context
 
 ## 5. Screens (hmy-ip8t.5)
-- [ ] 5.1 Home digest, Chats (search, rename, delete), Projects
-- [ ] 5.2 Cron (list, add, edit, pause, run, delete), Skills, Memory, Keys
-- [ ] 5.3 Settings, Appearance, About
+- [x] 5.1 Home digest, Chats (search, rename, delete), Projects
+- [x] 5.2 Cron (list, add, edit, pause, run, delete), Skills, Memory, Keys
+- [x] 5.3 Settings, Appearance, About
 
 ## 6. Android (hmy-ip8t.6)
-- [ ] 6.1 Notifications with approval actions; keep-alive service
-- [ ] 6.2 Share target and launcher shortcut
+- [x] 6.1 Notifications with approval actions; keep-alive service
+- [x] 6.2 Share target and launcher shortcut
 
 ## 7. Release (hmy-ip8t.7)
 - [ ] 7.1 Lint/tests green, signed arm64 release APK, tag
