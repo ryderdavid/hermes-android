@@ -1716,5 +1716,7 @@
   "keys_moving": "A mover…",
   "keys_moved": "Movida para o 1Password",
   "keys_move_undone": "Mudança anulada",
-  "keys_move_undone_body": "{owner} falhou a verificação, por isso a chave fica no .env."
+  "keys_move_undone_body": "{owner} falhou a verificação, por isso a chave fica no .env.",
+  "nav_collapse_navigation": "Recolher navegação",
+  "nav_expand_navigation": "Expandir navegação"
 }

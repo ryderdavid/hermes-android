@@ -7273,4 +7273,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String keys_move_undone_body(String owner) {
     return '$owner hat die Prüfung nicht bestanden, deshalb bleibt der Schlüssel in .env.';
   }
+
+  @override
+  String get nav_collapse_navigation => 'Navigation einklappen';
+
+  @override
+  String get nav_expand_navigation => 'Navigation ausklappen';
 }

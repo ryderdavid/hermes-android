@@ -1716,5 +1716,7 @@
   "keys_moving": "Переносим…",
   "keys_moved": "Перенесено в 1Password",
   "keys_move_undone": "Перенос отменён",
-  "keys_move_undone_body": "{owner} не прошёл проверку, поэтому ключ остаётся в .env."
+  "keys_move_undone_body": "{owner} не прошёл проверку, поэтому ключ остаётся в .env.",
+  "nav_collapse_navigation": "Свернуть навигацию",
+  "nav_expand_navigation": "Развернуть навигацию"
 }

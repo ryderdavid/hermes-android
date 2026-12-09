@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/widgets/hermes_shell.dart';
 import 'package:hermes_android/core/expressive/expressive.dart';
 import 'package:hermes_android/core/models/connection.dart';
 import 'package:hermes_android/core/models/session.dart';
@@ -210,7 +211,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.chats).last);
+    await tester.tap(
+      find.byKey(HermesShell.destinationKey(HermesDestination.chats)),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -465,7 +468,9 @@ void main() {
     tester,
   ) async {
     await pumpWorkspace(tester);
-    await tester.tap(find.text(l10n.nav_home).last);
+    await tester.tap(
+      find.byKey(HermesShell.destinationKey(HermesDestination.home)),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(l10n.search_all_chats));
     await tester.pumpAndSettle();
@@ -481,7 +486,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n.chats).last);
+    await tester.tap(
+      find.byKey(HermesShell.destinationKey(HermesDestination.chats)),
+    );
     await tester.pumpAndSettle();
     expect(
       find.descendant(of: _row(_filed.title), matching: find.text('Project b')),
@@ -493,7 +500,9 @@ void main() {
     'leaving standalone view during destination lookup never opens a late picker',
     (tester) async {
       await pumpWorkspace(tester);
-      await tester.tap(find.text(l10n.nav_home).last);
+      await tester.tap(
+        find.byKey(HermesShell.destinationKey(HermesDestination.home)),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip(l10n.search_all_chats));
       await tester.pumpAndSettle();
@@ -515,7 +524,9 @@ void main() {
     'source and destination Project counts and drill-ins refresh on revisit',
     (tester) async {
       await pumpWorkspace(tester);
-      await tester.tap(find.text(l10n.nav_projects).last);
+      await tester.tap(
+        find.byKey(HermesShell.destinationKey(HermesDestination.projects)),
+      );
       await tester.pumpAndSettle();
       expect(
         find.descendant(
@@ -536,14 +547,18 @@ void main() {
       expect(find.text(_filed.title), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      await tester.tap(find.text(l10n.chats).last);
+      await tester.tap(
+        find.byKey(HermesShell.destinationKey(HermesDestination.chats)),
+      );
       await tester.pumpAndSettle();
       await _openMove(tester, _filed.title, l10n);
       await tester.tap(find.widgetWithText(ListTile, 'Project b'));
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(l10n.nav_projects).last);
+      await tester.tap(
+        find.byKey(HermesShell.destinationKey(HermesDestination.projects)),
+      );
       await tester.pumpAndSettle();
       expect(
         find.descendant(

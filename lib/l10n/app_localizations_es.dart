@@ -7270,4 +7270,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String keys_move_undone_body(String owner) {
     return '$owner no superó la comprobación, así que la clave sigue en .env.';
   }
+
+  @override
+  String get nav_collapse_navigation => 'Contraer navegación';
+
+  @override
+  String get nav_expand_navigation => 'Expandir navegación';
 }
