@@ -45,6 +45,7 @@ import '../widgets/hermes_components.dart';
 import '../widgets/hermes_shell.dart';
 import '../widgets/hermes_page_header.dart';
 import '../widgets/home_dock.dart';
+import '../widgets/floating_composer.dart';
 import '../widgets/home_pane.dart';
 import '../widgets/more_pane.dart';
 import '../widgets/new_chat_sheet.dart';
@@ -308,6 +309,12 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
 
   /// Whether Home and Chats show the list and the chat side by side.
   bool _listDetail = false;
+
+  /// Home's list, which drives the fade above the dock.
+  final _homeScroll = ScrollController();
+
+  /// The dock layer's measured height (dock plus its margins).
+  double _homeDockHeight = HomeDock.layerHeight;
 
   /// The last known attention/running signals. Home ranks with these; an
   /// empty value simply means everything falls back to `Continue working`.
@@ -946,6 +953,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
 
   @override
   void dispose() {
+    _homeScroll.dispose();
     _homeGeneration++;
     // Only tear down what this screen created; an injected repository stays
     // owned by whoever supplied it.
@@ -1085,10 +1093,15 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
         return Stack(
           children: [
             Positioned.fill(child: _homePane()),
-            Positioned(
-              left: HermesSpacing.md,
-              right: HermesSpacing.md,
-              bottom: HermesSpacing.md,
+            // The chat composer's own layer: a solid band behind the dock
+            // and the same fade above it, clearing at the list's end.
+            FloatingComposerLayer(
+              band: true,
+              scrollController: _homeScroll,
+              onSizeChanged: (size) {
+                if (size.height == _homeDockHeight) return;
+                setState(() => _homeDockHeight = size.height);
+              },
               child: HomeDock(
                 // "Ask Hermes" is the fastest way in: an unfiled Quick chat,
                 // keyboard up. Project chats start from Chats' + or a project.
@@ -1108,7 +1121,10 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
 
   Widget _homePane() => HomePane(
     key: _homeKey,
-    bottomInset: HomeDock.height + HermesSpacing.md,
+    scrollController: _homeScroll,
+    // Dock, then the fade above it: the last row and the "and N more" note
+    // scroll fully clear.
+    bottomInset: _homeDockHeight + FloatingComposerLayer.bandFadeHeight,
     loadSessions: _loadHome,
     loadProgressiveSessions: widget.sessionsLoader == null
         ? _loadHomeProgressively
@@ -1896,15 +1912,15 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
   /// A main tab's page: the shared header over its content. Unfolded, Home
   /// and Chats put the chat beside that column.
   Widget _framed(HermesDestination destination, Widget content) {
-    final column = Column(
-      children: [
-        HermesPageHeader(
-          title: destination.label(context.l10n),
-          actions: _headerActions(destination),
-          avatar: _serverAvatar(),
-        ),
-        Expanded(child: content),
-      ],
+    // A Scaffold per pane, so the header hears this pane's scrolling and
+    // lifts to surfaceContainer as content passes under it.
+    final column = Scaffold(
+      appBar: HermesPageHeader(
+        title: destination.label(context.l10n),
+        actions: _headerActions(destination),
+        avatar: _serverAvatar(),
+      ),
+      body: content,
     );
     final detailKey = switch (destination) {
       HermesDestination.home => _homeDetailKey,

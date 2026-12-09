@@ -26,6 +26,7 @@ import 'package:hermes_android/core/widgets/hermes_components.dart';
 import 'package:hermes_android/core/widgets/hermes_shell.dart';
 import 'package:hermes_android/core/widgets/home_pane.dart';
 import 'package:hermes_android/core/widgets/home_dock.dart';
+import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/core/widgets/new_chat_sheet.dart';
 import 'package:hermes_android/core/widgets/hermes_page_header.dart';
 import 'package:hermes_android/core/widgets/more_pane.dart';
@@ -501,7 +502,8 @@ void main() {
         );
         expect(find.byKey(kHermesServerAvatarKey), findsOneWidget);
         expect(find.byType(BackButton), findsNothing);
-        expect(find.byType(AppBar), findsNothing);
+        // The header is the pane's one app bar (for M3 scroll-under).
+        expect(find.byType(AppBar), findsOneWidget);
       }
     });
 
@@ -592,6 +594,162 @@ void main() {
       final chat = tester.widget<ChatScreen>(find.byType(ChatScreen));
       expect(chat.isQuickChat, isTrue);
       expect(chat.autofocusComposer, isTrue);
+    });
+
+    testWidgets('the header lifts to surfaceContainer when content scrolls '
+        'under it, and matches the page at rest', (tester) async {
+      await _pump(
+        tester,
+        connection: _connection(desktopGatewayUrl: 'https://host:8642'),
+        repository: await _repository([]),
+        sessions: [
+          for (var i = 0; i < 30; i++) _session(id: 's$i', title: 'Chat $i'),
+        ],
+      );
+      await settle(tester);
+      final scheme = Theme.of(
+        tester.element(find.byType(HomePane)),
+      ).colorScheme;
+      Color headerColor() => tester
+          .widget<Material>(
+            find
+                .descendant(
+                  of: find.byType(AppBar),
+                  matching: find.byType(Material),
+                )
+                .first,
+          )
+          .color!;
+
+      expect(headerColor(), scheme.surface);
+
+      await tester.drag(find.byType(HomePane), const Offset(0, -300));
+      await settle(tester);
+
+      expect(headerColor(), scheme.surfaceContainer);
+    });
+
+    testWidgets('the dock wears the chat composer card\'s exact boundary', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        connection: _connection(desktopGatewayUrl: 'https://host:8642'),
+        repository: await _repository([]),
+        sessions: const [],
+      );
+      await settle(tester);
+      final scheme = Theme.of(
+        tester.element(find.byType(HomeDock)),
+      ).colorScheme;
+      final decorations = tester
+          .widgetList<DecoratedBox>(
+            find.descendant(
+              of: find.byType(HomeDock),
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .map((box) => box.decoration)
+          .toList();
+
+      expect(decorations, contains(FloatingComposerCard.decorationFor(scheme)));
+      expect(
+        decorations,
+        contains(
+          FloatingComposerCard.decorationFor(scheme, shape: BoxShape.circle),
+        ),
+      );
+      // The chat composer's own band and fade sit behind the dock.
+      expect(find.byKey(FloatingComposerLayer.bandKey), findsOneWidget);
+      expect(find.byKey(FloatingComposerLayer.bandFadeKey), findsOneWidget);
+    });
+
+    testWidgets('the last Home row scrolls fully clear of the dock', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        connection: _connection(desktopGatewayUrl: 'https://host:8642'),
+        repository: await _repository([]),
+        sessions: [
+          for (var i = 0; i < 30; i++) _session(id: 's$i', title: 'Chat $i'),
+        ],
+      );
+      await settle(tester);
+
+      await tester.drag(find.byType(HomePane), const Offset(0, -5000));
+      await settle(tester);
+
+      final list = find.descendant(
+        of: find.byType(HomePane),
+        matching: find.byType(Scrollable),
+      );
+      final lastChild = find
+          .descendant(of: list.first, matching: find.byType(Text))
+          .last;
+      final dockTop = tester.getTopLeft(find.byType(HomeDock)).dy;
+      expect(
+        tester.getBottomLeft(lastChild).dy,
+        lessThanOrEqualTo(dockTop - FloatingComposerLayer.bandFadeHeight + 1),
+      );
+    });
+
+    testWidgets('the selected Home icon is the theme primary', (tester) async {
+      await _pump(
+        tester,
+        connection: _connection(desktopGatewayUrl: 'https://host:8642'),
+        repository: await _repository([]),
+        sessions: const [],
+      );
+      await settle(tester);
+      final icon = find.byIcon(HermesDestination.home.selectedIcon);
+      final scheme = Theme.of(tester.element(icon)).colorScheme;
+      expect(IconTheme.of(tester.element(icon)).color, scheme.primary);
+    });
+
+    testWidgets('the server menu is an Expressive grouped menu', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        connection: _connection(desktopGatewayUrl: 'https://host:8642'),
+        repository: await _repository([]),
+        sessions: const [],
+      );
+      await settle(tester);
+      await tester.tap(find.byKey(kHermesServerAvatarKey));
+      await settle(tester);
+
+      // Servers and Settings are two rounded groups, no divider line.
+      expect(find.byType(ExpressiveMenuGroup), findsNWidgets(2));
+      expect(
+        find.descendant(
+          of: find.byType(ExpressiveMenuGroup),
+          matching: find.byType(Divider),
+        ),
+        findsNothing,
+      );
+      // The current server is a filled pill at full strength, not disabled.
+      final current = tester.widget<MenuItemButton>(
+        find.widgetWithText(MenuItemButton, 'Miniserver'),
+      );
+      expect(current.onPressed, isNotNull);
+      final scheme = Theme.of(
+        tester.element(find.byType(HomePane)),
+      ).colorScheme;
+      expect(
+        current.style?.backgroundColor?.resolve({}),
+        scheme.tertiaryContainer,
+      );
+      expect(
+        current.style?.foregroundColor?.resolve({}),
+        scheme.onTertiaryContainer,
+      );
+      // Anchored under the avatar, end edges aligned.
+      final avatar = tester.getRect(find.byKey(kHermesServerAvatarKey));
+      final menu = tester.getRect(find.byType(ExpressiveMenuGroup).first);
+      expect(menu.right, moreOrLessEquals(avatar.right, epsilon: 1));
+      expect(menu.top, greaterThanOrEqualTo(avatar.bottom));
     });
 
     testWidgets('Home has the dock and no floating button', (tester) async {

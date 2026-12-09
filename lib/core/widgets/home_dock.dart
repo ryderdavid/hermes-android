@@ -5,6 +5,7 @@ import '../models/hermes_project.dart';
 import '../models/session.dart';
 import '../theme/hermes_icons.dart';
 import '../theme/hermes_theme.dart';
+import 'floating_composer.dart';
 
 /// Identifies Home's composer field in the dock.
 const Key kHomeDockComposeKey = Key('home-dock-compose');
@@ -19,13 +20,20 @@ const Key kHomeDockSearchKey = Key('home-dock-search');
 /// Hermes's own pattern, recorded as a deviation: M3E's nearest parts are
 /// the search bar and the docked toolbar.
 class HomeDock extends StatelessWidget {
-  static const double height = 56;
+  /// The dock row: the composer card's padding around one 44dp control row.
+  static const double height =
+      2 * FloatingComposerCard.cardPadding + FloatingComposerCard.controlSize;
+
+  /// The dock with the composer card's margins, before any navigation inset.
+  static const double layerHeight =
+      FloatingComposerCard.topMargin +
+      height +
+      FloatingComposerCard.bottomMargin;
 
   final VoidCallback onCompose;
   final VoidCallback onSearch;
 
-  /// Key for the composer field, so a host can name it (Home uses the
-  /// workspace's New chat key: the composer is how Home starts a chat).
+  /// Key for the composer field, so a host can name it.
   final Key composeKey;
 
   const HomeDock({
@@ -38,69 +46,97 @@ class HomeDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
-    return SizedBox(
-      height: height,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: Semantics(
-              button: true,
-              label: l10n.ask_hermes,
-              excludeSemantics: true,
-              child: Material(
-                key: composeKey,
-                color: scheme.surfaceContainerHighest,
-                shape: const StadiumBorder(),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: onCompose,
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: 20,
-                      end: 16,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.ask_hermes,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
+    final scheme = theme.colorScheme;
+    // Same margins and navigation reserve as the chat's composer card.
+    final navigation = FloatingComposerCard.navigationInsetOf(context);
+    return SafeArea(
+      top: false,
+      bottom: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          FloatingComposerCard.sideMargin,
+          FloatingComposerCard.topMargin,
+          FloatingComposerCard.sideMargin,
+          navigation + FloatingComposerCard.bottomMargin,
+        ),
+        child: SizedBox(
+          height: height,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  label: l10n.ask_hermes,
+                  excludeSemantics: true,
+                  child: DecoratedBox(
+                    decoration: FloatingComposerCard.decorationFor(scheme),
+                    child: Material(
+                      key: composeKey,
+                      type: MaterialType.transparency,
+                      borderRadius: const BorderRadius.all(
+                        Radius.circular(FloatingComposerCard.cardRadius),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: onCompose,
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            start: 20,
+                            end: FloatingComposerCard.cardPadding,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  l10n.ask_hermes,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodyLarge?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                              SizedBox.square(
+                                dimension: FloatingComposerCard.controlSize,
+                                child: Icon(
+                                  HermesIcons.mic,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        Icon(HermesIcons.mic, color: scheme.onSurfaceVariant),
-                      ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(width: HermesSpacing.sm),
-          SizedBox.square(
-            dimension: height,
-            child: Material(
-              color: scheme.primaryContainer,
-              shape: const CircleBorder(),
-              clipBehavior: Clip.antiAlias,
-              child: IconButton(
-                key: kHomeDockSearchKey,
-                tooltip: l10n.search_chats_and_projects,
-                onPressed: onSearch,
-                icon: Icon(
-                  HermesIcons.search,
-                  color: scheme.onPrimaryContainer,
+              const SizedBox(width: HermesSpacing.sm),
+              SizedBox.square(
+                dimension: height,
+                child: DecoratedBox(
+                  decoration: FloatingComposerCard.decorationFor(
+                    scheme,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    shape: const CircleBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: IconButton(
+                      key: kHomeDockSearchKey,
+                      tooltip: l10n.search_chats_and_projects,
+                      onPressed: onSearch,
+                      icon: Icon(HermesIcons.search, color: scheme.onSurface),
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

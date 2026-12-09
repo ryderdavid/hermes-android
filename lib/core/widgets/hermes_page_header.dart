@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../expressive/menu.dart';
 import '../expressive/shapes.dart';
 import '../l10n/l10n.dart';
 import '../models/connection.dart';
@@ -12,7 +13,16 @@ const Key kHermesServerAvatarKey = Key('hermes-server-avatar');
 /// main-tab header"): the tab title left-aligned in the emphasized headline
 /// style, the tab's own actions, then the server avatar. No back arrow: the
 /// main tabs are the top of the app.
-class HermesPageHeader extends StatelessWidget {
+///
+/// An [AppBar] with M3 scroll-under: the page colour at rest,
+/// surfaceContainer once content scrolls beneath it, no divider. Use it as a
+/// [Scaffold.appBar] so it hears the page's scrolling.
+///
+/// Scoped to this header rather than the app bar theme: other screens (the
+/// canvas, for one) host scrolling panels that are not under their bar.
+class HermesPageHeader extends StatelessWidget implements PreferredSizeWidget {
+  static const double height = 64;
+
   final String title;
   final List<Widget> actions;
 
@@ -27,36 +37,34 @@ class HermesPageHeader extends StatelessWidget {
   });
 
   @override
+  Size get preferredSize => const Size.fromHeight(height);
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SafeArea(
-      bottom: false,
-      child: SizedBox(
-        height: 64,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(start: 20, end: 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.onSurface,
-                    ),
-                  ),
-                ),
-              ),
-              ...actions,
-              ?avatar,
-            ],
+    final scheme = theme.colorScheme;
+    return AppBar(
+      automaticallyImplyLeading: false,
+      backgroundColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.scrolledUnder)
+            ? scheme.surfaceContainer
+            : theme.scaffoldBackgroundColor,
+      ),
+      toolbarHeight: height,
+      titleSpacing: 20,
+      title: Semantics(
+        header: true,
+        child: Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: theme.colorScheme.onSurface,
           ),
         ),
       ),
+      actions: [...actions, ?avatar, const SizedBox(width: 8)],
     );
   }
 }
@@ -82,37 +90,47 @@ class HermesServerAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
+    // The shared Expressive grouped menu: servers, then Settings, as two
+    // rounded segments; the current server a filled pill, not a greyed row.
     return MenuAnchor(
-      alignmentOffset: const Offset(-160, 4),
-      menuChildren: [
-        for (final server in servers)
-          MenuItemButton(
-            leadingIcon: ShapeMark(
-              style: MarkStyle.forKey(server.id),
-              label: server.label,
-              size: 28,
+      style: ExpressiveMenu.anchorStyle(),
+      alignmentOffset: ExpressiveMenu.anchorOffset(),
+      menuChildren: ExpressiveMenuGroup.layout([
+        [
+          for (final server in servers)
+            MenuItemButton(
+              key: ValueKey('server-menu-${server.id}'),
+              style: ExpressiveMenu.itemStyle(
+                context,
+                selected: server.id == connection.id,
+              ),
+              leadingIcon: ShapeMark(
+                style: MarkStyle.forKey(server.id),
+                label: server.label,
+                size: 24,
+              ),
+              // Picking the current server just closes the menu.
+              onPressed: server.id == connection.id
+                  ? () {}
+                  : () => onSwitch(server),
+              child: Text(server.label),
             ),
-            trailingIcon: server.id == connection.id
-                ? Icon(HermesIcons.check, color: scheme.primary)
-                : null,
-            onPressed: server.id == connection.id
-                ? null
-                : () => onSwitch(server),
-            child: Text(server.label),
+          MenuItemButton(
+            style: ExpressiveMenu.itemStyle(context),
+            leadingIcon: const Icon(HermesIcons.dns),
+            onPressed: onAllServers,
+            child: Text(l10n.all_servers),
           ),
-        MenuItemButton(
-          leadingIcon: const Icon(HermesIcons.dns),
-          onPressed: onAllServers,
-          child: Text(l10n.all_servers),
-        ),
-        const Divider(height: 1),
-        MenuItemButton(
-          leadingIcon: const Icon(HermesIcons.settings),
-          onPressed: onSettings,
-          child: Text(l10n.settings),
-        ),
-      ],
+        ],
+        [
+          MenuItemButton(
+            style: ExpressiveMenu.itemStyle(context),
+            leadingIcon: const Icon(HermesIcons.settings),
+            onPressed: onSettings,
+            child: Text(l10n.settings),
+          ),
+        ],
+      ]),
       builder: (context, controller, _) => IconButton(
         key: kHermesServerAvatarKey,
         tooltip: l10n.server_menu(connection.label),

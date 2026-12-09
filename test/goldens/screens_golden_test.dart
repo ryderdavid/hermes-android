@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:hermes_android/core/widgets/hermes_page_header.dart';
+import 'package:hermes_android/core/widgets/home_pane.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -169,6 +171,95 @@ void main() {
           await tester.pump(const Duration(milliseconds: 250));
         }
         await matchGolden(tester, 'screens/${pane.name}_${variant.name}.png');
+      });
+    }
+
+    // Scrolled: the header lifts to surfaceContainer, and rows fade out
+    // above the dock instead of peeking between it and the bar.
+    if (variant.name == 'dark_blue' || variant.name == 'light_blue') {
+      testWidgets('home scrolled ${variant.name}', (tester) async {
+        final repository = await fixtureProjects('golden-home-scrolled');
+        await pumpGolden(
+          tester,
+          WorkspaceScreen(
+            connection: _connection('golden-home-scrolled'),
+            repositoryFactory: (_) => repository,
+            // Recent finished chats, relative to now: rows show status, not
+            // times, so the image stays stable.
+            sessionsLoader: () async {
+              final now = DateTime.now().millisecondsSinceEpoch / 1000;
+              return [
+                for (var i = 0; i < 14; i++)
+                  Session(
+                    id: 'recent-$i',
+                    title: const [
+                      'Irrigation schedule',
+                      'Quarterly budget note',
+                      'Rename the media folders',
+                      'Plan the garden beds',
+                      'Print queue is stuck',
+                      'Photo backup job',
+                      'Summarise the build logs',
+                    ][i % 7],
+                    model: 'gpt-oss-20b',
+                    source: 'gateway',
+                    messageCount: 6,
+                    isActive: false,
+                    preview: '',
+                    startedAt: now - 3600 * (i + 1) - 600,
+                    lastActive: now - 3600 * (i + 1),
+                    endedAt: now - 3600 * (i + 1),
+                  ),
+              ];
+            },
+          ),
+          variant: variant,
+          settle: false,
+        );
+        for (var i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 250));
+        }
+        await tester.drag(find.byType(HomePane), const Offset(0, -120));
+        for (var i = 0; i < 4; i++) {
+          await tester.pump(const Duration(milliseconds: 250));
+        }
+        await matchGolden(tester, 'screens/home_scrolled_${variant.name}.png');
+      });
+    }
+
+    // The server menu: two Expressive groups (servers, Settings), the
+    // current server a filled tertiary pill, anchored under the avatar.
+    if (variant.name == 'dark_blue' || variant.name == 'light_blue') {
+      testWidgets('server menu ${variant.name}', (tester) async {
+        SavedConnection server(String id, String label) => SavedConnection(
+          id: id,
+          label: label,
+          host: 'fixture.example',
+          port: 8642,
+          apiKey: 'fixture-key',
+        );
+        final green = server('green', 'Green');
+        final blue = server('blue', 'Blue');
+        await pumpGolden(
+          tester,
+          Scaffold(
+            appBar: HermesPageHeader(
+              title: 'Home',
+              avatar: HermesServerAvatar(
+                connection: blue,
+                servers: [green, blue],
+                onSwitch: (_) {},
+                onAllServers: () {},
+                onSettings: () {},
+              ),
+            ),
+            body: const SizedBox.expand(),
+          ),
+          variant: variant,
+        );
+        await tester.tap(find.byKey(kHermesServerAvatarKey));
+        await tester.pumpAndSettle();
+        await matchGolden(tester, 'screens/server_menu_${variant.name}.png');
       });
     }
 
