@@ -237,6 +237,24 @@ class GatewayReconnectGate {
     _notBefore = _clock.elapsed + Duration(milliseconds: jittered);
   }
 
+  /// The gateway refused the socket: its per-client admission (HTTP 403
+  /// before the upgrade, or close code 1013 "try again later"). Waits the
+  /// longest backoff at once rather than climbing to it: retrying sooner
+  /// only adds to the refusals.
+  void recordRefusal(int round) {
+    if (round != _failures) return;
+    final p = policy;
+    final ceiling = p.maxDelay.inMilliseconds;
+    var exponent = 0;
+    while (exponent < 20 &&
+        p.baseDelay.inMilliseconds * (1 << exponent) < ceiling) {
+      exponent++;
+    }
+    _failures = max(_failures + 1, exponent + 1);
+    final jittered = ceiling ~/ 2 + p.random.nextInt(ceiling ~/ 2 + 1);
+    _notBefore = _clock.elapsed + Duration(milliseconds: jittered);
+  }
+
   /// A socket stayed up for [GatewayReconnectPolicy.stableAfter].
   void recordSuccess() {
     _failures = 0;

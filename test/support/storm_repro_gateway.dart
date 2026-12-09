@@ -54,6 +54,16 @@ class StormReproGateway {
   /// Advertise recovery v2 (`turn_recovery`) in gateway.ready.
   bool recoveryV2 = true;
 
+  /// Per-peer admission like hermes-agent's tui_gateway/ws_admission.py:
+  /// past [peerMaxSockets] open, or [peerMaxAccepts] accepted in
+  /// [peerWindow], an upgrade is refused before accept (uvicorn answers a
+  /// close-before-accept with HTTP 403). Null turns admission off.
+  int? peerMaxSockets;
+  int peerMaxAccepts = 20;
+  Duration peerWindow = const Duration(seconds: 10);
+  final List<Duration> _peerAccepts = [];
+  int refusedCount = 0;
+
   /// Delay and status of `/auth/password-login`.
   Duration loginDelay = Duration.zero;
   int loginStatus = 200;
@@ -202,6 +212,20 @@ class StormReproGateway {
       if (ticket != null) usedTickets.add(ticket);
       final stall = upgradeStall;
       if (stall != null) await Future<void>.delayed(stall());
+      final maxSockets = peerMaxSockets;
+      if (maxSockets != null) {
+        final now = clock.elapsed;
+        _peerAccepts.removeWhere((t) => now - t > peerWindow);
+        if (live.length >= maxSockets ||
+            _peerAccepts.length >= peerMaxAccepts) {
+          refusedCount++;
+          entry.status = 403;
+          req.response.statusCode = HttpStatus.forbidden;
+          await req.response.close();
+          return;
+        }
+        _peerAccepts.add(now);
+      }
       if (wsMode == StormWsMode.refuse) {
         entry.status = 403;
         req.response.statusCode = HttpStatus.forbidden;

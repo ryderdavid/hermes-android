@@ -32,6 +32,7 @@ import 'package:hermes_android/core/services/desktop_gateway_client.dart';
 import 'package:hermes_android/core/services/gateway_open_tracker.dart';
 import 'package:hermes_android/core/services/gateway_reconnect_gate.dart';
 import 'package:hermes_android/core/services/gateway_turn_application_controller.dart';
+import 'package:hermes_android/core/services/gateway_turn_coordinator.dart';
 import 'package:hermes_android/core/services/gateway_turn_journal.dart';
 
 import 'support/memory_turn_journal_store.dart';
@@ -225,7 +226,7 @@ void main() {
   }
 
   // The unbounded path: one DesktopGatewayClient's recovery coordinators.
-  group('recovery-v2 coordinators: one socket per call', () {
+  group('recovery-v2 coordinators', () {
     Future<({StormReproGateway gw, GatewayTurnApplicationSession turn})>
     setUpTurn({required bool recoveryV2}) async {
       final gw = await StormReproGateway.start();
@@ -247,25 +248,86 @@ void main() {
         turn.recoverPending(id).then<void>((_) {}, onError: (_) {}),
     ]);
 
-    test('raw: a gateway without recovery v2 gets a fresh socket for '
-        'every call of one chat, with no backoff', () async {
+    // Was the agent's guess for the trigger; ruled out: refusals arrive as
+    // HTTP 403 on the upgrade and earn backoff like any failure.
+    test(
+      'raw: admission refusals on a stock gateway do not sustain a loop',
+      () async {
+        GatewayReconnectGate.policy = _rawPolicy();
+        final s = await setUpTurn(recoveryV2: false);
+        s.gw.peerMaxSockets = 32;
+        final stopAt = s.gw.clock.elapsed + const Duration(seconds: 4);
+        var calls = 0;
+        while (s.gw.clock.elapsed < stopAt) {
+          calls += 4;
+          unawaited(recoverAll(s.turn, ['a', 'b', 'c', 'd']));
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        // ignore: avoid_print
+        print(
+          '[admission] calls=$calls ${_stats(s.gw)} '
+          'refused=${s.gw.refusedCount}',
+        );
+        expect(calls, greaterThanOrEqualTo(60));
+        expect(s.gw.mintCount, lessThanOrEqualTo(2));
+      },
+    );
+
+    // hmy-o2dr fix: before it, each of these 50 calls minted a ticket and
+    // opened a socket, the coordinator rejected the stock greeting and
+    // closed it itself, and the gate counted no failure.
+    test(
+      'raw: a stock gateway is asked once for one chat\'s 50 calls',
+      () async {
+        GatewayReconnectGate.policy = _rawPolicy();
+        final s = await setUpTurn(recoveryV2: false);
+        await recoverAll(s.turn, List.filled(50, 'local-0'));
+        // ignore: avoid_print
+        print('[coordinator stock same raw] ${_stats(s.gw)}\n${_sites()}');
+        expect(s.gw.loginCount, 1);
+        expect(s.gw.mintCount, 1);
+        expect(s.gw.upgradeCount, 1);
+        // The rejected socket counts as a gateway failure.
+        expect(GatewayReconnectGate.forEndpoint(s.gw.baseUrl).failures, 1);
+      },
+    );
+
+    test('raw: a stock gateway is remembered across chats', () async {
       GatewayReconnectGate.policy = _rawPolicy();
       final s = await setUpTurn(recoveryV2: false);
-      await recoverAll(s.turn, List.filled(50, 'local-0'));
-      // ignore: avoid_print
-      print('[coordinator stock same raw] ${_stats(s.gw)}\n${_sites()}');
-      // One login, then one ticket and one socket per call: the open
-      // succeeded, the coordinator refused the gateway afterwards and
-      // closed it itself, which the gate does not count as a failure.
-      expect(s.gw.loginCount, 1);
-      expect(s.gw.mintCount, 50);
-      expect(s.gw.upgradeCount, 50);
-      expect(GatewayReconnectGate.forEndpoint(s.gw.baseUrl).failures, 0);
-      expect(
-        GatewayOpenTracker.instance.sites.first.fingerprint,
-        contains('GatewayTurnCoordinatorRegistry._leaseFreshSocket'),
-      );
+      for (var i = 0; i < 10; i++) {
+        await expectLater(
+          s.turn.recoverPending('local-$i'),
+          throwsA(
+            isA<GatewayTurnCoordinatorException>().having(
+              (e) => e.stockGateway,
+              'stockGateway',
+              isTrue,
+            ),
+          ),
+        );
+      }
+      expect(s.gw.mintCount, 1);
+      expect(s.gw.upgradeCount, 1);
     });
+
+    test(
+      'a remembered stock gateway is asked again once memory expires',
+      () async {
+        GatewayReconnectGate.policy = _rawPolicy();
+        GatewayTurnCoordinator.stockGatewayMemory = const Duration(
+          milliseconds: 200,
+        );
+        final s = await setUpTurn(recoveryV2: false);
+        await recoverAll(s.turn, ['local-0']);
+        await recoverAll(s.turn, ['local-1']);
+        expect(s.gw.upgradeCount, 1);
+        await Future<void>.delayed(const Duration(milliseconds: 1500));
+        await recoverAll(s.turn, ['local-2']);
+        expect(s.gw.upgradeCount, 2);
+      },
+    );
 
     test('raw: healthy coordinators keep one live socket per chat', () async {
       GatewayReconnectGate.policy = _rawPolicy();
@@ -299,5 +361,32 @@ void main() {
       // The live cap closes the oldest coordinator sockets.
       expect(s.gw.live.length, lessThanOrEqualTo(24));
     }, timeout: const Timeout(Duration(seconds: 60)));
+  });
+
+  test('a refused upgrade waits the long backoff, not the short one', () async {
+    final gw = await StormReproGateway.start();
+    addTearDown(gw.stop);
+    gw.wsMode = StormWsMode.refuse;
+    final client = DesktopGatewayClient.fromConnection(_connection(gw));
+    final window = gw.clock.elapsed + const Duration(milliseconds: 2500);
+    // A UI that keeps asking; calls held in the gate end when the client
+    // closes below.
+    () async {
+      while (gw.clock.elapsed < window) {
+        try {
+          await client.ensureSession('mob-refused');
+        } catch (_) {}
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    }();
+    await Future<void>.delayed(const Duration(milliseconds: 2600));
+    final inWindow = gw.upgradeTimes.where((t) => t < window).length;
+    client.close();
+    // A plain failure retries after 0.5-1 s; a refusal waits 15-30 s.
+    expect(inWindow, 1);
+    expect(
+      GatewayReconnectGate.forEndpoint(gw.baseUrl).failures,
+      greaterThanOrEqualTo(5),
+    );
   });
 }
