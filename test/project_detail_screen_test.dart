@@ -32,8 +32,10 @@ import 'package:hermes_android/core/expressive/buttons.dart';
 import 'package:hermes_android/core/expressive/shapes.dart';
 import 'package:hermes_android/core/screens/workspace_sessions_screen.dart';
 import 'package:hermes_android/core/services/projects_repository.dart';
+import 'package:hermes_android/core/theme/hermes_icons.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/hermes_components.dart';
+import 'package:hermes_android/core/widgets/hermes_shell.dart';
 import 'package:hermes_android/core/widgets/project_detail_screen.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
@@ -109,6 +111,15 @@ Future<void> _pump(
   Future<void> Function()? onDeleteProject,
   bool pushed = false,
 }) async {
+  // The test window defaults to 800x600, which is past the 720dp rail
+  // breakpoint. Unless a test chose its own size, use a phone so the
+  // bottom-bar layout is the one under test.
+  final view = tester.view;
+  if (view.physicalSize / view.devicePixelRatio == const Size(800, 600)) {
+    view.devicePixelRatio = 1;
+    view.physicalSize = const Size(412, 892);
+    addTearDown(view.reset);
+  }
   final screen = ProjectDetailScreen(
     projectId: projectId,
     projectName: projectName,
@@ -170,8 +181,14 @@ Future<void> _chooseFilter(WidgetTester tester, String label) async {
   await settle(tester);
 }
 
-String _destinationTitle(WidgetTester tester) =>
-    tester.widget<Text>(find.byKey(kProjectDestinationTitleKey)).data!;
+String _title(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(kProjectTitleKey)).data!;
+
+/// Opens a chat row's overflow menu, the same pattern as the main Chats list.
+Future<void> _openRowMenu(WidgetTester tester, String sessionId) async {
+  await tester.tap(find.byKey(Key('session-actions-$sessionId')));
+  await settle(tester);
+}
 
 ProjectSessionsView _threeChats() {
   final sessions = [
@@ -568,6 +585,7 @@ void main() {
     );
     await settle(tester);
 
+    await _openRowMenu(tester, 's-42');
     await tester.tap(find.byKey(const Key('move-session-s-42')));
     await settle(tester);
     expect(find.text('Move conversation'), findsOneWidget);
@@ -614,6 +632,7 @@ void main() {
       },
     );
     await settle(tester);
+    await _openRowMenu(tester, 's-42');
     await tester.tap(find.byKey(const Key('move-session-s-42')));
     await settle(tester);
 
@@ -912,14 +931,9 @@ void main() {
         expect(find.text('Today'), findsOneWidget);
         expect(find.text('Earlier'), findsOneWidget);
 
-        // The project mark in the app bar.
-        expect(
-          find.descendant(
-            of: find.byType(AppBar),
-            matching: find.byType(ShapeMark),
-          ),
-          findsOneWidget,
-        );
+        // The app-bar project mark gives way to the name on a phone; see
+        // the adaptive layout tests for where it shows.
+        expect(_title(tester), 'Hermes Android');
 
         // The connected filter segment, now behind the on-demand filter.
         expect(
@@ -1093,7 +1107,7 @@ void main() {
       );
     });
 
-    testWidgets('each destination has its own title and selected item', (
+    testWidgets('one app-bar title, no second large title in the body', (
       tester,
     ) async {
       await _pump(
@@ -1103,26 +1117,62 @@ void main() {
       );
       await settle(tester);
 
-      expect(_destinationTitle(tester), 'Chats');
-      for (final destination in ProjectDestination.values.skip(1)) {
-        await _go(tester, destination);
+      final appBar = find.byType(AppBar);
+      final theme = Theme.of(tester.element(appBar));
+      // The project name is the page title, emphasized, in the app bar.
+      expect(
+        find.descendant(of: appBar, matching: find.byKey(kProjectTitleKey)),
+        findsOneWidget,
+      );
+      expect(_title(tester), 'Hermes Android');
+      expect(
+        tester.widget<Text>(find.byKey(kProjectTitleKey)).style?.fontSize,
+        theme.textTheme.headlineSmall!.fontSize,
+      );
+      for (final destination in ProjectDestination.values) {
+        if (destination != ProjectDestination.chats) {
+          await _go(tester, destination);
+        }
         expect(
           tester
               .widget<NavigationBar>(find.byKey(kProjectNavigationBarKey))
               .selectedIndex,
           destination.index,
         );
+        expect(_title(tester), 'Hermes Android');
+        // No large section title (a destination name) in the body.
+        final labels = {
+          for (final d in ProjectDestination.values) d.label(_l10n),
+        };
+        final large = find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              labels.contains(widget.data) &&
+              (widget.style?.fontSize ?? 0) >=
+                  theme.textTheme.headlineMedium!.fontSize!,
+        );
+        expect(large.hitTestable(), findsNothing, reason: destination.name);
+        // Chats' search and filter live in the app bar, and only on Chats.
+        final chats = destination == ProjectDestination.chats;
         expect(
-          find.byKey(kProjectDestinationTitleKey),
-          findsOneWidget,
-          reason: 'only the visible destination is on stage',
+          find.descendant(
+            of: appBar,
+            matching: find.byKey(kProjectSearchToggleKey),
+          ),
+          chats ? findsOneWidget : findsNothing,
         );
         expect(
-          _destinationTitle(tester),
-          destination.label(lookupAppLocalizations(const Locale('en'))),
+          find.descendant(
+            of: appBar,
+            matching: find.byKey(kProjectFilterButtonKey),
+          ),
+          chats ? findsOneWidget : findsNothing,
         );
         // New chat belongs to Chats only.
-        expect(find.byKey(kProjectNewChatButtonKey), findsNothing);
+        expect(
+          find.byKey(kProjectNewChatButtonKey),
+          chats ? findsOneWidget : findsNothing,
+        );
       }
 
       await _go(tester, ProjectDestination.chats);
@@ -1398,10 +1448,10 @@ void main() {
         tester.getSemantics(find.byKey(ProjectDestination.files.navKey)),
         isSemantics(label: 'Files\nTab 3 of 5', isSelected: false),
       );
-      // The destination title is announced as a heading.
+      // The project title is announced as a heading.
       expect(
-        tester.getSemantics(find.byKey(kProjectDestinationTitleKey)),
-        isSemantics(label: 'Chats', isHeader: true),
+        tester.getSemantics(find.byKey(kProjectTitleKey)),
+        isSemantics(label: 'Hermes Android', isHeader: true),
       );
 
       // Back leaves the project for the screen that opened it.
@@ -1770,7 +1820,7 @@ void main() {
       await _openSearch(tester);
       final field = editable(tester);
 
-      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 400);
       await settle(tester);
 
       expect(find.byKey(kProjectNewChatButtonKey), findsNothing);
@@ -1791,7 +1841,7 @@ void main() {
       for (final destination in ProjectDestination.values) {
         await _go(tester, destination);
         expect(tester.takeException(), isNull, reason: destination.name);
-        expect(_destinationTitle(tester), isNotEmpty);
+        expect(_title(tester), isNotEmpty);
       }
     }
 
@@ -1813,8 +1863,14 @@ void main() {
       await settle(tester);
       expect(tester.takeException(), isNull);
 
-      // Side padding shrinks to 16dp on the narrow cover screen.
-      expect(tester.getTopLeft(find.byKey(kProjectDestinationTitleKey)).dx, 16);
+      // The project mark gives way so the name keeps room to read.
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byType(ShapeMark),
+        ),
+        findsNothing,
+      );
       await visitAll(tester);
       expect(find.byType(NavigationBar), findsOneWidget);
     });
@@ -1835,16 +1891,201 @@ void main() {
       await settle(tester);
       expect(tester.takeException(), isNull);
 
-      // Content clears a landscape cutout on the leading edge.
+      // 840dp wide: the rail, which clears the landscape cutout on the
+      // leading edge, with the title beside it.
+      expect(find.byType(NavigationBar), findsNothing);
+      final rail = tester.getRect(find.byKey(kProjectNavigationRailKey));
+      expect(rail.left, 0);
       expect(
-        tester.getTopLeft(find.byKey(kProjectDestinationTitleKey)).dx,
-        greaterThanOrEqualTo(48),
+        tester.getTopLeft(find.byKey(kProjectTitleKey)).dx,
+        greaterThanOrEqualTo(rail.right),
       );
       expect(
         tester.getRect(find.byKey(kProjectNewChatButtonKey)).bottom,
-        lessThanOrEqualTo(tester.getRect(find.byType(NavigationBar)).top),
+        lessThanOrEqualTo(380),
       );
       await visitAll(tester);
     });
+
+    for (final (width, rail) in [
+      (719.0, false),
+      (720.0, true),
+      (1224.0, true),
+    ]) {
+      testWidgets(
+        '${width.toInt()}dp uses ${rail ? 'a rail' : 'the bottom bar'}',
+        (tester) async {
+          tester.view.devicePixelRatio = 1;
+          tester.view.physicalSize = Size(width, 900);
+          addTearDown(tester.view.reset);
+          await _pump(
+            tester,
+            load: ({required refresh}) async => _laneView(),
+            onNewChat: () async {},
+          );
+          await settle(tester);
+          expect(tester.takeException(), isNull);
+
+          expect(
+            find.byKey(kProjectNavigationRailKey),
+            rail ? findsOneWidget : findsNothing,
+          );
+          expect(
+            find.byKey(kProjectNavigationBarKey),
+            rail ? findsNothing : findsOneWidget,
+          );
+          if (!rail) return;
+
+          // Full height on the leading edge, labels shown, styled by the
+          // app theme rather than locally.
+          final railRect = tester.getRect(
+            find.byKey(kProjectNavigationRailKey),
+          );
+          expect(railRect.left, 0);
+          expect(railRect.top, 0);
+          expect(railRect.bottom, 900);
+          final widget = tester.widget<NavigationRail>(
+            find.byKey(kProjectNavigationRailKey),
+          );
+          expect(widget.labelType, NavigationRailLabelType.all);
+          // With room to spare the project mark sits beside the name.
+          expect(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.byType(ShapeMark),
+            ),
+            findsOneWidget,
+          );
+          expect(widget.backgroundColor, isNull);
+          expect(widget.useIndicator, isNull);
+          expect(widget.selectedIndex, ProjectDestination.chats.index);
+          for (final destination in ProjectDestination.values) {
+            expect(find.text(destination.label(_l10n)), findsWidgets);
+          }
+
+          // Switching on the rail keeps each destination's state.
+          await _openSearch(tester);
+          await tester.enterText(
+            find.descendant(
+              of: find.byKey(kProjectSearchFieldKey),
+              matching: find.byType(TextField),
+            ),
+            'zzz',
+          );
+          await settle(tester);
+          await _go(tester, ProjectDestination.files);
+          expect(
+            tester
+                .widget<NavigationRail>(find.byKey(kProjectNavigationRailKey))
+                .selectedIndex,
+            ProjectDestination.files.index,
+          );
+          await tester.tap(find.byKey(const Key('project-folder-repo-app')));
+          await settle(tester);
+          await _go(tester, ProjectDestination.chats);
+          expect(find.text('No matches'), findsOneWidget);
+          await _go(tester, ProjectDestination.files);
+          expect(
+            tester.widget<Text>(find.byKey(kProjectFolderPathKey)).data,
+            '/home/carlos/dev/hermes-android',
+          );
+        },
+      );
+    }
+
+    testWidgets('opening the fold keeps the destination and its state', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(400, 900);
+      addTearDown(tester.view.reset);
+      await _pump(tester, load: ({required refresh}) async => _laneView());
+      await settle(tester);
+      await _go(tester, ProjectDestination.files);
+      await tester.tap(find.byKey(const Key('project-folder-repo-app')));
+      await settle(tester);
+
+      tester.view.physicalSize = const Size(1224, 900);
+      await settle(tester);
+      expect(find.byKey(kProjectNavigationRailKey), findsOneWidget);
+      expect(
+        tester
+            .widget<NavigationRail>(find.byKey(kProjectNavigationRailKey))
+            .selectedIndex,
+        ProjectDestination.files.index,
+      );
+      expect(
+        tester.widget<Text>(find.byKey(kProjectFolderPathKey)).data,
+        '/home/carlos/dev/hermes-android',
+      );
+    });
+  });
+
+  group('shared patterns', () {
+    testWidgets('a chat row ends in the Chats overflow menu with Move', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        load: ({required refresh}) async => _threeChats(),
+        onMoveSession: (_, _) async => null,
+      );
+      await settle(tester);
+
+      // No one-off move icon on the row.
+      expect(find.byIcon(HermesIcons.driveFileMove), findsNothing);
+      final menu = find.byKey(const Key('session-actions-s1'));
+      expect(menu, findsOneWidget);
+      expect(
+        find.descendant(of: menu, matching: find.byIcon(HermesIcons.moreVert)),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<PopupMenuButton<String>>(menu).tooltip,
+        'Chat actions',
+      );
+
+      await _openRowMenu(tester, 's1');
+      expect(find.byKey(const Key('move-session-s1')), findsOneWidget);
+      expect(find.text('Move to project'), findsOneWidget);
+      await tester.tap(find.text('Move to project'));
+      await settle(tester);
+      // The existing move flow follows.
+      expect(find.text('Move conversation'), findsOneWidget);
+    });
+
+    testWidgets('no row menu when chats cannot be moved', (tester) async {
+      await _pump(tester, load: ({required refresh}) async => _threeChats());
+      await settle(tester);
+      expect(find.byKey(const Key('session-actions-s1')), findsNothing);
+    });
+
+    testWidgets('Activity wears the main Activity tab glyphs', (tester) async {
+      expect(ProjectDestination.activity.icon, HermesDestination.activity.icon);
+      expect(
+        ProjectDestination.activity.selectedIcon,
+        HermesDestination.activity.selectedIcon,
+      );
+
+      await _pump(tester, load: ({required refresh}) async => _threeChats());
+      await settle(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(kProjectNavigationBarKey),
+          matching: find.byIcon(HermesDestination.activity.icon),
+        ),
+        findsOneWidget,
+      );
+      await _go(tester, ProjectDestination.activity);
+      expect(
+        find.descendant(
+          of: find.byKey(kProjectNavigationBarKey),
+          matching: find.byIcon(HermesDestination.activity.selectedIcon),
+        ),
+        findsOneWidget,
+      );
+    });
   });
 }
+
+final _l10n = lookupAppLocalizations(const Locale('en'));

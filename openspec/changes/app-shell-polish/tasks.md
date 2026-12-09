@@ -18,6 +18,6 @@ Repository: hermes-material. Epic bead `hmy-oed6` (child beads per section); clo
 - [ ] 5.2 List and chat side by side on Home and Chats
 - [ ] 5.3 Transcript width capped at 720dp
 ## 6. Project screen
-- [ ] 6.1 Shared header pattern, rail when unfolded, ⋮ row menu, main Activity icon
+- [x] 6.1 Shared header pattern, rail when unfolded, ⋮ row menu, main Activity icon
 ## 7. Release
 - [ ] 7.1 Goldens, full checks, release 2.1.31-you.109
