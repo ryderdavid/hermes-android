@@ -1716,7 +1716,5 @@
   "keys_moving": "移動しています…",
   "keys_moved": "1Password に移動しました",
   "keys_move_undone": "移動を元に戻しました",
-  "keys_move_undone_body": "{owner} の確認に失敗したため、キーは .env に残ります。",
-  "nav_collapse_navigation": "ナビゲーションを折りたたむ",
-  "nav_expand_navigation": "ナビゲーションを展開"
+  "keys_move_undone_body": "{owner} の確認に失敗したため、キーは .env に残ります。"
 }

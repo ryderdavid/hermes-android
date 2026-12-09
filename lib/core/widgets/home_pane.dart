@@ -203,10 +203,7 @@ class HomePaneState extends State<HomePane> {
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
-        // Clears the floating navigation bar (expressive-navigation EN7).
-        padding: EdgeInsets.only(
-          bottom: HermesSpacing.xxl + MediaQuery.paddingOf(context).bottom,
-        ),
+        padding: const EdgeInsets.only(bottom: HermesSpacing.xxl),
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           if (_error != null) const _OfflineBanner(),

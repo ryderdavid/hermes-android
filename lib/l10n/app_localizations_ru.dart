@@ -7322,10 +7322,4 @@ class AppLocalizationsRu extends AppLocalizations {
   String keys_move_undone_body(String owner) {
     return '$owner не прошёл проверку, поэтому ключ остаётся в .env.';
   }
-
-  @override
-  String get nav_collapse_navigation => 'Свернуть навигацию';
-
-  @override
-  String get nav_expand_navigation => 'Развернуть навигацию';
 }

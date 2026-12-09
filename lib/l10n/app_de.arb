@@ -1716,7 +1716,5 @@
   "keys_moving": "Wird verschoben …",
   "keys_moved": "Nach 1Password verschoben",
   "keys_move_undone": "Verschieben rückgängig gemacht",
-  "keys_move_undone_body": "{owner} hat die Prüfung nicht bestanden, deshalb bleibt der Schlüssel in .env.",
-  "nav_collapse_navigation": "Navigation einklappen",
-  "nav_expand_navigation": "Navigation ausklappen"
+  "keys_move_undone_body": "{owner} hat die Prüfung nicht bestanden, deshalb bleibt der Schlüssel in .env."
 }

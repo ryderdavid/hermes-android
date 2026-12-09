@@ -7284,10 +7284,4 @@ class AppLocalizationsFr extends AppLocalizations {
   String keys_move_undone_body(String owner) {
     return '$owner a échoué à la vérification ; la clé reste donc dans .env.';
   }
-
-  @override
-  String get nav_collapse_navigation => 'Réduire la navigation';
-
-  @override
-  String get nav_expand_navigation => 'Développer la navigation';
 }

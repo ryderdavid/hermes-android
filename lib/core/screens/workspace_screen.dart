@@ -1855,11 +1855,18 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
             },
             onDestinationChanged: (destination) =>
                 setState(() => _destination = destination),
-            // The new-chat button belongs to the shell, not to this Scaffold:
-            // the shell docks it beside the bar or at the top of the rail, on
-            // every destination (openspec expressive-navigation EN4).
-            onNewChat: () => unawaited(_startNewChat()),
-            newChatKey: kWorkspaceNewChatButtonKey,
+            // The FAB belongs to the shell, not to this Scaffold: above the shell
+            // it would float over the bottom bar and swallow taps on More.
+            floatingActionButton:
+                _destination == HermesDestination.home ||
+                    _destination == HermesDestination.chats
+                ? FloatingActionButton.extended(
+                    key: kWorkspaceNewChatButtonKey,
+                    onPressed: () => unawaited(_startNewChat()),
+                    icon: const Icon(HermesIcons.add),
+                    label: Text(context.l10n.new_label),
+                  )
+                : null,
             builder: _pane,
           ),
         ),

@@ -24,6 +24,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/inert_turn_application_session.dart';
+import 'support/l10n_test_utils.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 
@@ -230,6 +231,11 @@ SavedConnection _connection(String id) => SavedConnection(
 );
 
 void main() {
+  late AppLocalizations l10n;
+
+  setUpAll(() async {
+    l10n = await loadTestL10n();
+  });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   group('SessionListScreen paging vs pinned back-fill', () {
@@ -681,9 +687,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Open the Chats browser over the same paged list.
-      await tester.tap(
-        find.byKey(HermesShell.destinationKey(HermesDestination.chats)),
-      );
+      await tester.tap(find.text(HermesDestination.chats.label(l10n)).last);
       await tester.pumpAndSettle();
       expect(find.byType(WorkspaceSessionsScreen), findsOneWidget);
 
@@ -814,9 +818,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(
-          find.byKey(HermesShell.destinationKey(HermesDestination.chats)),
-        );
+        await tester.tap(find.text(HermesDestination.chats.label(l10n)).last);
         await tester.pumpAndSettle();
         expect(find.byType(WorkspaceSessionsScreen), findsOneWidget);
 

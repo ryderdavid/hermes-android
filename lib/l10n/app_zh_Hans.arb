@@ -1716,7 +1716,5 @@
   "keys_moving": "正在移动…",
   "keys_moved": "已移到 1Password",
   "keys_move_undone": "已撤销移动",
-  "keys_move_undone_body": "{owner} 未通过检查，因此密钥仍保留在 .env 中。",
-  "nav_collapse_navigation": "收起导航",
-  "nav_expand_navigation": "展开导航"
+  "keys_move_undone_body": "{owner} 未通过检查，因此密钥仍保留在 .env 中。"
 }

@@ -4425,9 +4425,5 @@
   "keys_move_undone": "Move undone",
   "@keys_move_undone": {"description": "Panel title when the owner failed its check after a move."},
   "keys_move_undone_body": "{owner} failed its check, so the key stays in .env.",
-  "@keys_move_undone_body": {"description": "Panel body when a move was undone. Keep .env untranslated.", "placeholders": {"owner": {"type": "String"}}},
-  "nav_collapse_navigation": "Collapse navigation",
-  "@nav_collapse_navigation": {"description": "Tooltip and screen-reader label of the rail menu button while the rail is expanded."},
-  "nav_expand_navigation": "Expand navigation",
-  "@nav_expand_navigation": {"description": "Tooltip and screen-reader label of the rail menu button while the rail is collapsed."}
+  "@keys_move_undone_body": {"description": "Panel body when a move was undone. Keep .env untranslated.", "placeholders": {"owner": {"type": "String"}}}
 }
