@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/widgets/chat_composer.dart';
 import 'package:hermes_android/core/widgets/approval_notice.dart';
@@ -38,6 +38,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support/animation_settle.dart';
 import 'support/inert_turn_application_session.dart';
 import 'support/l10n_test_utils.dart';
+
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
@@ -637,9 +638,8 @@ void main() {
         ],
       );
       await settle(tester);
-      final scheme = Theme.of(
-        tester.element(find.byType(HomePane)),
-      ).colorScheme;
+      final scheme = Theme.of(tester.element(find.byType(HomePane)))
+          .colorScheme;
       Color headerColor() => tester
           .widget<Material>(
             find
@@ -782,9 +782,8 @@ void main() {
         find.widgetWithText(MenuItemButton, 'Miniserver'),
       );
       expect(current.onPressed, isNotNull);
-      final scheme = Theme.of(
-        tester.element(find.byType(HomePane)),
-      ).colorScheme;
+      final scheme = Theme.of(tester.element(find.byType(HomePane)))
+          .colorScheme;
       expect(
         current.style?.backgroundColor?.resolve({}),
         scheme.secondaryContainer,
@@ -2174,9 +2173,8 @@ void main() {
 
       await _tapNew(tester);
       await settle(tester);
-      Navigator.of(
-        tester.element(find.text(NewChatMode.quickChat.label(l10n))),
-      ).pop();
+      Navigator.of(tester.element(find.text(NewChatMode.quickChat.label(l10n))))
+          .pop();
       await settle(tester);
 
       expect(opened, isEmpty);

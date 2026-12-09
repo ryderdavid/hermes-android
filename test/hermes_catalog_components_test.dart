@@ -1,7 +1,7 @@
 // The Hermes catalog beyond its first slice: data, brainstorm, content and
 // control components, drawn from real A2UI payloads by the real renderer.
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -123,9 +123,8 @@ void main() {
     testWidgets('series colours come from the colour scheme', (tester) async {
       final probe = await _pump(tester, lineChartSurface());
       _expectDrawn(tester, probe);
-      final scheme = Theme.of(
-        tester.element(find.byType(LineChart)),
-      ).colorScheme;
+      final scheme = Theme.of(tester.element(find.byType(LineChart)))
+          .colorScheme;
       final bars = tester.widget<LineChart>(find.byType(LineChart)).data;
       expect(bars.lineBarsData[0].color, scheme.primary);
       expect(bars.lineBarsData[1].color, scheme.tertiary);
@@ -1003,9 +1002,9 @@ void main() {
                 return Text('chat file card: $path');
               },
               child: Builder(
-                builder: (context) => HermesSurfaceScope.maybeOf(
-                  context,
-                )!.fileRefBuilder!(context, 'a/b.txt', 'file', null)!,
+                builder: (context) =>
+                    HermesSurfaceScope.maybeOf(context)!
+                        .fileRefBuilder!(context, 'a/b.txt', 'file', null)!,
               ),
             ),
           ),

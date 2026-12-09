@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../expressive/buttons.dart';
 import '../../expressive/spring_widgets.dart';

@@ -1,7 +1,7 @@
 // Route labels, rows that cannot be used yet and the budget line in the
 // chat model sheet (openspec gemini-chat-routes task 6.3, chat-model-sheet
 // delta), and the inventory parsing behind them.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gemini_routes.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
@@ -11,6 +11,7 @@ import 'package:hermes_android/core/widgets/chat_model_sheet.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/fake_gemini_routes.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _sol = ModelChoice(provider: 'openai-codex', model: 'gpt-6.2-sol');
@@ -186,9 +187,8 @@ void main() {
     test('Antigravity not signed in: every row carries the instruction', () {
       final options = geminiModelOptions(agySignedIn: false);
       (options['providers'] as List)[1]['models'] = ['gemini-4-neon'];
-      final agy = parseModelChoices(
-        options,
-      ).where((c) => c.provider == 'antigravity');
+      final agy = parseModelChoices(options)
+          .where((c) => c.provider == 'antigravity');
       expect(agy.single.unavailableReason, contains('Run `agy` once'));
     });
 

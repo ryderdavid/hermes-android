@@ -2,7 +2,7 @@
 // with a progress line and a caption, and a component whose child has not
 // arrived is left out, not drawn empty.
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/a2ui/a2ui_surface_renderer.dart';
 import 'package:hermes_android/core/surfaces/surface_renderer.dart';
@@ -11,6 +11,7 @@ import 'package:hermes_android/core/widgets/surface_card.dart';
 
 import 'support/l10n_test_utils.dart';
 import 'support/surface_fixtures.dart';
+import 'support/either_material.dart';
 
 void main() {
   testWidgets('each stage draws what is complete and no more', (tester) async {
@@ -77,7 +78,7 @@ void main() {
       // A button whose label has not arrived is not drawn as an empty
       // button.
       expect(
-        find.bySubtype<ButtonStyleButton>(),
+        anyButtonStyleButton,
         expected['button'] == true ? findsOneWidget : findsNothing,
         reason: reason,
       );

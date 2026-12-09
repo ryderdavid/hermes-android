@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// Whether targeting is on: choosing an element to point the agent at

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/agent_thread.dart';
 import 'package:hermes_android/core/screens/kanban_thread_screen.dart';
@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_threads_gateway.dart';
 import 'support/thread_chat_harness.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 // Chat-launched Kanban cards in the existing Threads surfaces (hmy-sjz.4):

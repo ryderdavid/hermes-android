@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Gap between thumbnails in a sent-image run, and between its rows.
 const double kSentImageTileGap = 8;

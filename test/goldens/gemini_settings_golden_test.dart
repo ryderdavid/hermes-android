@@ -1,7 +1,7 @@
 // Goldens for the Gemini routes (openspec gemini-chat-routes tasks 6.2, 6.3,
 // 6.4, 6.6): the Gemini page, the budget meter at 0%, 80% and 100%, the
 // model sheet with rows that cannot be used yet, and the chat error row.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gemini_routes.dart';
 import 'package:hermes_android/core/screens/gemini_settings_screen.dart';

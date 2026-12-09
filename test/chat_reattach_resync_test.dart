@@ -12,7 +12,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/projects_tree_overview.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
@@ -24,6 +24,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
+
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
@@ -965,13 +966,12 @@ void main() {
         hook: hook,
         apiClient: apiClient,
         ensureCount: () {},
-        remoteSubmit:
-            ({
-              required sessionId,
-              required text,
-              required onEvent,
-              required onSent,
-            }) => beforeWire.future,
+        remoteSubmit: ({
+          required sessionId,
+          required text,
+          required onEvent,
+          required onSent,
+        }) => beforeWire.future,
       );
 
       hook.handler?.call(DesktopConnectionState.connected);
@@ -1014,13 +1014,12 @@ void main() {
       hook: hook,
       apiClient: apiClient,
       ensureCount: () => ensureCount++,
-      remoteSubmit:
-          ({
-            required sessionId,
-            required text,
-            required onEvent,
-            required onSent,
-          }) async {},
+      remoteSubmit: ({
+        required sessionId,
+        required text,
+        required onEvent,
+        required onSent,
+      }) async {},
     );
 
     hook.handler?.call(DesktopConnectionState.connected);

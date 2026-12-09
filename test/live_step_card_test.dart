@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_activity.dart';
@@ -13,6 +13,7 @@ import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/thread_chat_harness.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 /// One live card per step (hmy-gz1l.1).
@@ -297,9 +298,8 @@ void main() {
           clock: () => t0,
         ),
       );
-      final scheme = Theme.of(
-        tester.element(find.byType(LiveStepCard)),
-      ).colorScheme;
+      final scheme = Theme.of(tester.element(find.byType(LiveStepCard)))
+          .colorScheme;
       expect(find.byKey(LiveStepCard.railKey), findsOneWidget);
       final worm = tester.widget<IndeterminateLinearIndicator>(
         find.byKey(LiveStepCard.runningSegmentKey),

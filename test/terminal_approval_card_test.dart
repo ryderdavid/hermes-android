@@ -1,7 +1,7 @@
 // The inline approval card's 2x2 decision grid, one-tap choices, decided
 // state, restored state and its ApprovalCodeView code area (hmy-ksqj.1,
 // tasks 1.4, 1.6; hmy-ksqj.2; hmy-yxf8).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -153,9 +153,8 @@ void main() {
     expect(_drawn(tester, GatewayApprovalChoice.session).height, 44);
     expect(_drawn(tester, GatewayApprovalChoice.always).height, 44);
 
-    final scheme = Theme.of(
-      tester.element(_choice(GatewayApprovalChoice.once)),
-    ).colorScheme;
+    final scheme = Theme.of(tester.element(_choice(GatewayApprovalChoice.once)))
+        .colorScheme;
     expect(
       tester.widget(_choice(GatewayApprovalChoice.deny)),
       isA<OutlinedButton>(),
@@ -164,9 +163,9 @@ void main() {
       _choice(GatewayApprovalChoice.once),
     );
     final style = approve.style ?? const ButtonStyle();
-    final themed = Theme.of(
-      tester.element(_choice(GatewayApprovalChoice.once)),
-    ).filledButtonTheme.style!;
+    final themed = Theme.of(tester.element(_choice(GatewayApprovalChoice.once)))
+        .filledButtonTheme
+        .style!;
     expect(
       (style.shape ?? themed.shape)!.resolve(const {}),
       isA<StadiumBorder>(),
@@ -237,9 +236,8 @@ void main() {
       await harness.pump(tester);
       final card = tester.getRect(find.byKey(const Key('card')));
       final slot = tester.getRect(find.byKey(TerminalApprovalCard.slotKey));
-      final scheme = Theme.of(
-        tester.element(find.byKey(const Key('card'))),
-      ).colorScheme;
+      final scheme = Theme.of(tester.element(find.byKey(const Key('card'))))
+          .colorScheme;
       expect(_surface(tester).color, scheme.surfaceContainerHigh);
 
       harness

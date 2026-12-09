@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_turn_contract.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
 import 'support/recording_turn_notification_sink.dart';
+
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 final _fixtureConnection = SavedConnection(
@@ -525,32 +526,32 @@ GatewayTurnRecoveryState _completedState({
 );
 
 GatewayTurnRecoveryState _failedState() =>
-    GatewayTurnRecoveryState.initial(
-      clientTurnId: _clientTurnId,
-    ).markSubmissionStarted().applyAck(
-      const GatewayTurnAck(
-        clientTurnId: _clientTurnId,
-        turnId: 'server-turn',
-        status: GatewayRecoveryTurnStatus.failed,
-        // lastSeq stays 0 so the ack applies instead of triggering the
-        // reconcile path, which preserves the previous (null) status.
-        lastSeq: 0,
-        created: false,
-      ),
-    );
+    GatewayTurnRecoveryState.initial(clientTurnId: _clientTurnId)
+        .markSubmissionStarted()
+        .applyAck(
+          const GatewayTurnAck(
+            clientTurnId: _clientTurnId,
+            turnId: 'server-turn',
+            status: GatewayRecoveryTurnStatus.failed,
+            // lastSeq stays 0 so the ack applies instead of triggering the
+            // reconcile path, which preserves the previous (null) status.
+            lastSeq: 0,
+            created: false,
+          ),
+        );
 
 GatewayTurnRecoveryState _interruptedState() =>
-    GatewayTurnRecoveryState.initial(
-      clientTurnId: _clientTurnId,
-    ).markSubmissionStarted().applyAck(
-      const GatewayTurnAck(
-        clientTurnId: _clientTurnId,
-        turnId: 'server-turn',
-        status: GatewayRecoveryTurnStatus.interrupted,
-        lastSeq: 0,
-        created: false,
-      ),
-    );
+    GatewayTurnRecoveryState.initial(clientTurnId: _clientTurnId)
+        .markSubmissionStarted()
+        .applyAck(
+          const GatewayTurnAck(
+            clientTurnId: _clientTurnId,
+            turnId: 'server-turn',
+            status: GatewayRecoveryTurnStatus.interrupted,
+            lastSeq: 0,
+            created: false,
+          ),
+        );
 
 /// Turn session that keeps the settle callback ChatScreen registers, so a test
 /// can fire it the way the real gateway would.

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The Material 3 Expressive menu surface, first shipped by the chat's
 /// thread picker (chat-header-redesign D4): a `surfaceContainerHigh`

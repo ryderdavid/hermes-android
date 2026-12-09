@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
@@ -304,12 +304,11 @@ void main() {
       // Paint: under the navigation the contrasting transcript is fully
       // replaced by the opaque surface; above the ramp, beside the card,
       // it still shows.
-      final surface = Theme.of(
-        tester.element(find.byKey(_cardKey)),
-      ).scaffoldBackgroundColor;
-      final ink = Theme.of(
-        tester.element(find.byKey(_cardKey)),
-      ).colorScheme.onSurface;
+      final surface = Theme.of(tester.element(find.byKey(_cardKey)))
+          .scaffoldBackgroundColor;
+      final ink = Theme.of(tester.element(find.byKey(_cardKey)))
+          .colorScheme
+          .onSurface;
       final image = await _capture(tester);
       for (final y in [height - 1, height - inset / 2, height - inset + 1]) {
         expect(
@@ -374,9 +373,9 @@ void main() {
     );
     expect(last.bottom, lessThanOrEqualTo(card.top));
     expect(last.bottom, lessThan(backdrop.top));
-    final ink = Theme.of(
-      tester.element(find.byKey(_cardKey)),
-    ).colorScheme.onSurface;
+    final ink = Theme.of(tester.element(find.byKey(_cardKey)))
+        .colorScheme
+        .onSurface;
     final image = await _capture(tester);
     expect(
       await _pixel(image, tester, Offset(4, last.bottom - 1)),

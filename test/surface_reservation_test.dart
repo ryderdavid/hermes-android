@@ -5,7 +5,7 @@
 import 'dart:io';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/a2ui/a2ui_surface_renderer.dart';
@@ -304,9 +304,8 @@ void main() {
       final context = tester.element(skeleton);
       expect(
         tester.getSize(skeleton).height,
-        SurfaceReservation.of(
-          context,
-        ).height(hint!, tester.getSize(skeleton).width),
+        SurfaceReservation.of(context)
+            .height(hint!, tester.getSize(skeleton).width),
       );
       // A screen reader hears the summary meanwhile.
       expect(find.bySemanticsLabel('Five regions deploying.'), findsOneWidget);

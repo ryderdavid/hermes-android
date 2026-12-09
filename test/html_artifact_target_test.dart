@@ -2,7 +2,7 @@
 // meaning in the page; Target mode, or a long press, picks the element.
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/artifacts/artifact_full_view.dart';
 import 'package:hermes_android/core/services/remote_files_client.dart';

@@ -13,7 +13,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -141,31 +141,32 @@ void main() {
       );
     });
 
-    testWidgets('releases the client when a non-200 reply outlives the screen', (
-      tester,
-    ) async {
-      final client = _StreamLifecycleHttpClient(
-        answer: _PostAnswer.statusError,
-      );
-      await _pumpChat(tester, client: client);
+    testWidgets(
+      'releases the client when a non-200 reply outlives the screen',
+      (tester) async {
+        final client = _StreamLifecycleHttpClient(
+          answer: _PostAnswer.statusError,
+        );
+        await _pumpChat(tester, client: client);
 
-      await _sendPrompt(tester, 'Long running task');
-      await client.postStarted.future;
-      await tester.pump();
+        await _sendPrompt(tester, 'Long running task');
+        await client.postStarted.future;
+        await tester.pump();
 
-      await _dispose(tester);
-      expect(client.closed, isFalse);
+        await _dispose(tester);
+        expect(client.closed, isFalse);
 
-      // The rejection finishes arriving only after the screen is gone.
-      client.finishErrorBody();
-      await tester.pump();
-      await tester.pump();
-      expect(
-        client.closed,
-        isTrue,
-        reason: 'a non-200 reply took the early return, not the SSE path',
-      );
-    });
+        // The rejection finishes arriving only after the screen is gone.
+        client.finishErrorBody();
+        await tester.pump();
+        await tester.pump();
+        expect(
+          client.closed,
+          isTrue,
+          reason: 'a non-200 reply took the early return, not the SSE path',
+        );
+      },
+    );
   });
 }
 
@@ -218,9 +219,13 @@ Future<void> _sendPrompt(WidgetTester tester, String text) async {
 
 /// Replaces the tree so the chat screen's [State.dispose] runs.
 Future<void> _dispose(WidgetTester tester) async {
-  await tester.pumpWidget(MaterialApp(
+  await tester.pumpWidget(
+    MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,home: SizedBox.shrink()));
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: SizedBox.shrink(),
+    ),
+  );
   await tester.pump();
 }
 

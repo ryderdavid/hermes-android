@@ -4,7 +4,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/chat_surfaces_binding.dart';
 import 'package:hermes_android/core/surfaces/surface_local_state_store.dart';
@@ -17,9 +17,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/a2ui_harness.dart';
 import 'support/a2ui_payloads.dart';
+
 import 'package:hermes_android/core/widgets/surface_card.dart';
+
 import 'support/fake_surfaces.dart';
 import 'support/l10n_test_utils.dart';
+import 'support/either_material.dart';
 
 const _actions = ['not_now', 'submit_backup'];
 
@@ -67,13 +70,10 @@ String _status(WidgetTester tester) => tester
     .data!;
 
 bool _enabled(WidgetTester tester, String label) => tester
-    .widget<ButtonStyleButton>(
-      find.ancestor(
-        of: find.text(label),
-        matching: find.bySubtype<ButtonStyleButton>(),
-      ),
+    .widget<Widget>(
+      find.ancestor(of: find.text(label), matching: anyButtonStyleButton),
     )
-    .enabled;
+    .eitherEnabled;
 
 /// Whether the widget [finder] finds takes no touch.
 bool _ignoresTouch(WidgetTester tester, Finder finder) => tester
@@ -139,7 +139,7 @@ void main() {
       // The other action has no check and stays available.
       expect(_enabled(tester, 'Not now'), isTrue);
       // The failing input shows the check's message.
-      final field = find.byType(TextField).first;
+      final field = anyTextField.first;
       expect(
         find.descendant(of: field, matching: find.text('Give the job a name')),
         findsOneWidget,
@@ -228,7 +228,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_status(tester), 'Hermes is waiting for your answer');
 
-      await tester.enterText(find.byType(TextField).first, 'Nightly');
+      await tester.enterText(anyTextField.first, 'Nightly');
       await tester.pump();
       await tester.tap(find.text('Create job'));
       await tester.pumpAndSettle();
@@ -245,17 +245,17 @@ void main() {
       expect(find.text('Nightly'), findsOneWidget);
       expect(find.text('02:30'), findsOneWidget);
       for (final input in [
-        find.byType(TextField).first,
-        find.byType(TextField).last,
-        find.byType(Checkbox),
+        anyTextField.first,
+        anyTextField.last,
+        anyCheckbox,
       ]) {
         expect(_ignoresTouch(tester, input), isTrue);
       }
       expect(_enabled(tester, 'Create job'), isFalse);
       expect(_enabled(tester, 'Not now'), isFalse);
-      await tester.tap(find.byType(Checkbox), warnIfMissed: false);
+      await tester.tap(anyCheckbox, warnIfMissed: false);
       await tester.pump();
-      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+      expect((tester.widget(anyCheckbox) as dynamic).value, isTrue);
 
       // The submitted values, as one line: the button, then the values.
       final receipt = find.byKey(const Key('surface-card-receipt'));
@@ -376,7 +376,7 @@ void main() {
       expect(find.text("Hermes couldn't finish this card."), findsNothing);
       expect(_status(tester), note);
       expect(find.text('Nightly'), findsOneWidget);
-      expect(_ignoresTouch(tester, find.byType(TextField).first), isTrue);
+      expect(_ignoresTouch(tester, anyTextField.first), isTrue);
       expect(_enabled(tester, 'Create job'), isFalse);
       expect(_enabled(tester, 'Not now'), isFalse);
       expect(find.byKey(const Key('surface-card-receipt')), findsNothing);
@@ -387,13 +387,10 @@ void main() {
   }
 
   group('the gateway\'s ask fixtures', () {
-    Map<String, dynamic> read(String name) =>
-        jsonDecode(
-              File(
-                'test/fixtures/ui_surfaces/gateway/ask/$name.json',
-              ).readAsStringSync(),
-            )
-            as Map<String, dynamic>;
+    Map<String, dynamic> read(String name) => jsonDecode(
+      File('test/fixtures/ui_surfaces/gateway/ask/$name.json')
+          .readAsStringSync(),
+    ) as Map<String, dynamic>;
 
     for (final name in ['answered', 'interrupted', 'timeout']) {
       test('$name ends in the state the fixture says', () {
@@ -494,14 +491,14 @@ void main() {
       );
       expect(_status(tester), 'Answered');
       final fields = tester
-          .widgetList<TextField>(find.byType(TextField))
-          .map((field) => field.controller!.text)
+          .widgetList(anyTextField)
+          .map((field) => (field as dynamic).controller!.text as String)
           .toList();
       expect(fields, ['Weekly', '04:15']);
-      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+      expect((tester.widget(anyCheckbox) as dynamic).value, isFalse);
       expect(find.byKey(const Key('surface-card-receipt')), findsOneWidget);
       expect(find.textContaining('Create job · Weekly · 04:15'), findsOne);
-      expect(_ignoresTouch(tester, find.byType(TextField).first), isTrue);
+      expect(_ignoresTouch(tester, anyTextField.first), isTrue);
       expect(_enabled(tester, 'Create job'), isFalse);
     });
 
@@ -521,7 +518,7 @@ void main() {
         ),
       );
       expect(
-        tester.widget<TextField>(find.byType(TextField).first).controller!.text,
+        (tester.widget(anyTextField.first) as dynamic).controller!.text,
         'Drawn',
       );
       expect(find.textContaining('Not now · Too busy'), findsOne);
@@ -568,7 +565,7 @@ void main() {
       expect(find.byKey(const Key('surface-card-fallback')), findsNothing);
       expect(_status(tester), 'This form was closed without an answer.');
       expect(find.text('Nightly'), findsOneWidget);
-      expect(_ignoresTouch(tester, find.byType(TextField).first), isTrue);
+      expect(_ignoresTouch(tester, anyTextField.first), isTrue);
       expect(_enabled(tester, 'Create job'), isFalse);
     });
   });
@@ -596,7 +593,7 @@ void main() {
           'surface': _wire(_form()),
         });
         await tester.pumpAndSettle();
-        await tester.enterText(find.byType(TextField).first, 'Secret plan');
+        await tester.enterText(anyTextField.first, 'Secret plan');
         await tester.pump(const Duration(milliseconds: 50));
         await binding.localState.flush();
         expect(await stored(), hasLength(1));
@@ -628,7 +625,7 @@ void main() {
         'surface': _wire(_form()),
       });
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).first, 'Secret plan');
+      await tester.enterText(anyTextField.first, 'Secret plan');
       await tester.pump(const Duration(milliseconds: 50));
       await binding.localState.flush();
       expect(await stored(), hasLength(1));
@@ -656,7 +653,7 @@ void main() {
         'surface': _wire(_form()),
       });
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).first, 'Secret plan');
+      await tester.enterText(anyTextField.first, 'Secret plan');
       await tester.pump(const Duration(milliseconds: 50));
       await binding.localState.flush();
       expect(await stored(), hasLength(2));

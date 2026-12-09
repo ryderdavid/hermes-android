@@ -3,7 +3,7 @@
 // open and close with no route animation (hmy-b9hc.2.10).
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/services/remote_files_client.dart';
 import 'package:hermes_android/core/surfaces/canvas/canvas_chrome.dart';

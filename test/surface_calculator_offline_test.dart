@@ -4,7 +4,7 @@
 // evidence.
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/services/desktop_gateway_client.dart';
 import 'package:hermes_android/core/surfaces/chat_surfaces_binding.dart';
@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support/a2ui_payloads.dart';
 import 'support/fake_thread_gateway.dart';
 import 'support/l10n_test_utils.dart';
+import 'support/either_material.dart';
 
 const _mobileId = 'mobile-1';
 
@@ -122,12 +123,12 @@ void main() {
     // The log is live: connecting and binding the session are in it.
     expect(gateway.requestsFor('session.create'), isNotEmpty);
 
-    await tester.enterText(find.byType(TextField).at(0), '10');
+    await tester.enterText(anyTextField.at(0), '10');
     await tester.pump();
     expect(find.text('Sum: 13'), findsOneWidget);
     expect(find.text('30'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField).at(1), '2.5');
+    await tester.enterText(anyTextField.at(1), '2.5');
     await tester.pump();
     expect(find.text('Sum: 12.5'), findsOneWidget);
     expect(find.text('25'), findsOneWidget);

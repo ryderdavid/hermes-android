@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Where a row sits in a segmented group; decides its corners.
 enum SegmentPosition {

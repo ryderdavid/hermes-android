@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support/catalog_payloads.dart';
 import 'support/fake_surfaces.dart';
 import 'support/fake_voice_composer_adapter.dart';
+import 'support/either_material.dart';
 
 // Chat-level flows of contextual visual replies on FIXTURE revision files
 // and a FIXTURE surfaces gateway (owner decision R13). The prompt transport
@@ -186,9 +187,8 @@ void _phone(WidgetTester tester) {
 Finder _posterOf(String path) => find.byKey(Key('media-card-poster-$path'));
 
 Finder get _footer => find.byKey(const Key('workspace-footer'));
-Finder get _footerField =>
-    find.descendant(of: _footer, matching: find.byType(TextField));
-Finder get _chatField => find.byType(TextField).hitTestable();
+Finder get _footerField => find.descendant(of: _footer, matching: anyTextField);
+Finder get _chatField => anyTextField.hitTestable();
 
 Future<void> _sendFromFooter(WidgetTester tester, String text) async {
   await tester.enterText(_footerField, text);
@@ -490,7 +490,7 @@ void main() {
         const Key('surface-card-expand'),
         skipOffstage: false,
       );
-      tester.widget<TextButton>(expand).onPressed!();
+      (tester.widget(expand) as dynamic).onPressed!();
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('workspace-fullscreen')), findsOneWidget);
       expect(find.byKey(const ValueKey('a2ui-workspace:s_compare')), findsOne);
@@ -554,7 +554,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.enterText(_footerField, 'half a thought');
-      final controller = tester.widget<TextField>(_footerField).controller!;
+      final controller = (tester.widget(_footerField) as dynamic).controller!;
       controller.selection = const TextSelection(
         baseOffset: 5,
         extentOffset: 6,
@@ -565,7 +565,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('workspace-fullscreen')), findsNothing);
       expect(scroll.position.pixels, closeTo(before, 0.01));
-      final field = tester.widget<TextField>(_chatField);
+      final field = (tester.widget(_chatField) as dynamic);
       expect(field.controller!.text, 'half a thought');
       expect(
         field.controller!.selection,
@@ -597,14 +597,17 @@ void main() {
       await tester.pump();
       voice.emitPartial('soften');
       await tester.pump();
-      expect(tester.widget<TextField>(_footerField).controller!.text, 'soften');
+      expect(
+        (tester.widget(_footerField) as dynamic).controller!.text,
+        'soften',
+      );
 
       await tester.tap(find.byKey(const Key('workspace-close')));
       await tester.pumpAndSettle();
       voice.emitFinal('soften the headline');
       await tester.pump();
       expect(
-        tester.widget<TextField>(_chatField).controller!.text,
+        (tester.widget(_chatField) as dynamic).controller!.text,
         'soften the headline',
       );
       await tester.tap(find.byTooltip('Send'));
@@ -804,7 +807,7 @@ void main() {
         matching: find.byType(AppBar),
       );
       expect(
-        find.descendant(of: bar, matching: find.byType(IconButton)),
+        find.descendant(of: bar, matching: anyIconButton),
         findsOneWidget,
         reason: 'only the existing close',
       );
@@ -941,7 +944,10 @@ void main() {
 
       collect(cardNode);
       expect(ids, contains(focus.single['nodeId']));
-      expect(tester.widget<TextField>(_chatField).focusNode?.hasFocus, isFalse);
+      expect(
+        (tester.widget(_chatField) as dynamic).focusNode?.hasFocus,
+        isFalse,
+      );
       semantics.dispose();
     });
 
@@ -1050,7 +1056,7 @@ void main() {
       expect(find.text('Converts the briefing to PDF.'), findsOneWidget);
       expect(find.byType(TerminalApprovalCard), findsOneWidget);
       expect(
-        tester.widget<TextField>(_chatField).controller!.text,
+        (tester.widget(_chatField) as dynamic).controller!.text,
         'next idea',
       );
       prompt.reply('Waiting for approval.');
@@ -1097,7 +1103,7 @@ void main() {
       expect(find.byKey(const Key('workspace-fullscreen')), findsNothing);
       expect(find.byType(GatewayConnectionCard), findsOneWidget);
       expect(
-        tester.widget<TextField>(_chatField).controller!.text,
+        (tester.widget(_chatField) as dynamic).controller!.text,
         'next idea',
       );
       prompt.reply('Waiting for the connection.');

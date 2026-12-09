@@ -21,7 +21,7 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/hermes_project.dart';
@@ -145,9 +145,8 @@ Future<void> _pump(
               builder: (context) => Scaffold(
                 body: Center(
                   child: TextButton(
-                    onPressed: () => Navigator.of(
-                      context,
-                    ).push(MaterialPageRoute<void>(builder: (_) => screen)),
+                    onPressed: () => Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: (_) => screen)),
                     child: const Text('Open project'),
                   ),
                 ),
@@ -443,7 +442,9 @@ void main() {
     expect(find.textContaining('hermes-android'), findsWidgets);
   });
 
-  testWidgets('Assets tab says plainly that assets are not here yet', (tester) async {
+  testWidgets('Assets tab says plainly that assets are not here yet', (
+    tester,
+  ) async {
     await _pump(
       tester,
       load: ({required refresh}) async => ProjectSessionsView(
@@ -457,10 +458,7 @@ void main() {
 
     await _go(tester, ProjectDestination.assets);
 
-    expect(
-      find.textContaining('once Hermes supports it'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('once Hermes supports it'), findsOneWidget);
   });
 
   testWidgets('Activity tab shows the project chat activity', (tester) async {
@@ -1092,9 +1090,9 @@ void main() {
       );
       // Labels always show, so the icons are never the only cue.
       expect(
-        Theme.of(
-          tester.element(find.byType(NavigationBar)),
-        ).navigationBarTheme.labelBehavior,
+        Theme.of(tester.element(find.byType(NavigationBar)))
+            .navigationBarTheme
+            .labelBehavior,
         NavigationDestinationLabelBehavior.alwaysShow,
       );
       for (final destination in ProjectDestination.values) {

@@ -2,7 +2,7 @@
 // UI thread. Every case here builds and paints under a short timeout; a
 // regression shows as a timeout, not as a failed expectation.
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_charts.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_data_components.dart';
@@ -155,33 +155,31 @@ void main() {
       }
     }
 
-    testWidgets(
-      'a value computed past the bound on the device is not drawn',
-      (tester) async {
-        final probe = await _pump(
-          tester,
-          _chart('line', [
-            {
-              'name': 's',
-              'points': [
-                {'x': 0, 'y': 1},
-                {
-                  'x': 1,
-                  'y': {
-                    '@call': 'multiply',
-                    'args': {'a': 1e15, 'b': 1e15},
-                  },
+    testWidgets('a value computed past the bound on the device is not drawn', (
+      tester,
+    ) async {
+      final probe = await _pump(
+        tester,
+        _chart('line', [
+          {
+            'name': 's',
+            'points': [
+              {'x': 0, 'y': 1},
+              {
+                'x': 1,
+                'y': {
+                  '@call': 'multiply',
+                  'args': {'a': 1e15, 'b': 1e15},
                 },
-              ],
-            },
-          ]),
-        );
-        expect(probe.failures, isEmpty);
-        expect(find.byKey(const Key('surface-chart-table')), findsOneWidget);
-        expect(find.byType(LineChart), findsNothing);
-      },
-      timeout: _quick,
-    );
+              },
+            ],
+          },
+        ]),
+      );
+      expect(probe.failures, isEmpty);
+      expect(find.byKey(const Key('surface-chart-table')), findsOneWidget);
+      expect(find.byType(LineChart), findsNothing);
+    }, timeout: _quick);
   });
 
   group('extreme but legal values are drawn', () {

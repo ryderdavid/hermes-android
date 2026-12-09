@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_activity.dart';
 import 'package:hermes_android/core/utils/chat_display_items.dart';
@@ -8,6 +8,7 @@ import 'package:hermes_android/core/widgets/activity_detail_sheet.dart';
 import 'package:hermes_android/core/widgets/markdown_code_block.dart';
 
 import 'support/l10n_test_utils.dart';
+
 import 'package:hermes_android/core/expressive/loading.dart';
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 

@@ -8,7 +8,7 @@
 //   flutter build apk --debug -t test/manual/canvas_app_main.dart
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hermes_android/core/surfaces/canvas/canvas_binding.dart';
 import 'package:hermes_android/core/surfaces/canvas/canvas_chrome.dart';
 import 'package:hermes_android/core/surfaces/chat_surfaces_binding.dart';

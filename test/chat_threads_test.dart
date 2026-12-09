@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/screens/thread_screen.dart';
@@ -736,9 +736,8 @@ void main() {
         'decide, and the thread needs you', (tester) async {
       await asked(tester);
 
-      final scheme = Theme.of(
-        tester.element(find.byType(ThreadMessageCard)),
-      ).colorScheme;
+      final scheme = Theme.of(tester.element(find.byType(ThreadMessageCard)))
+          .colorScheme;
       expect(find.text('Audit dependency licences asks'), findsOneWidget);
       expect(card(tester).color, scheme.tertiaryContainer);
       // Reply is a field in the card, not a button that opens a dialog.

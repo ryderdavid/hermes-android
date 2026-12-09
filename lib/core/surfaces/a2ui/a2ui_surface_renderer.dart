@@ -2,8 +2,9 @@ import 'dart:convert';
 
 import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../theme/legacy_material.dart';
 import '../surface_renderer.dart';
 import '../surface_wire.dart';
 import 'hermes_catalog.dart';
@@ -469,7 +470,11 @@ class _A2uiSurfaceViewState extends State<_A2uiSurfaceView> {
         ignoring: request.inert,
         child: ExcludeFocus(
           excluding: request.inert,
-          child: A2uiSurface(surface: surface),
+          // a2ui_flutter's own widgets are on the bundled Material library.
+          child: LegacyMaterialBridge(
+            material: true,
+            child: A2uiSurface(surface: surface),
+          ),
         ),
       ),
     );

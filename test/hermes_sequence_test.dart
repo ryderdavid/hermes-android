@@ -1,6 +1,6 @@
 // Sequence (openspec hermes-catalog-v1-1, design C3-D7, task 6.2): drawn
 // from real A2UI payloads by the real renderer.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_catalog_checks.dart';

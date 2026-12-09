@@ -31,7 +31,7 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'model_progress_line.dart';
 import '../chat_icons/chat_mark.dart';

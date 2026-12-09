@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/services/text_size_preference.dart';
@@ -61,8 +61,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: TextSizeSettingsCard(
             preferences: prefs,
@@ -115,12 +115,11 @@ void main() {
     for (final scale in [1.0, 1.3, 1.6, 2.0]) {
       await tester.pumpWidget(
         MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(scale)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
             child: child!,
           ),
           home: Scaffold(
@@ -154,9 +153,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      MediaQuery.textScalerOf(
-        tester.element(find.text('No connections')),
-      ).scale(10),
+      MediaQuery.textScalerOf(tester.element(find.text('No connections')))
+          .scale(10),
       16,
     );
 
@@ -166,9 +164,8 @@ void main() {
     await tester.pump();
 
     expect(
-      MediaQuery.textScalerOf(
-        tester.element(find.text('No connections')),
-      ).scale(10),
+      MediaQuery.textScalerOf(tester.element(find.text('No connections')))
+          .scale(10),
       20.8,
     );
   });

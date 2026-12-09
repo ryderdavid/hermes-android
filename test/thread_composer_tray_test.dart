@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
 import 'package:hermes_android/core/models/agent_thread.dart';
@@ -57,9 +57,8 @@ Future<void> _pump(WidgetTester tester, Widget tray) async {
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('en'),
       home: MediaQuery(
-        data: MediaQueryData.fromView(
-          tester.view,
-        ).copyWith(disableAnimations: true),
+        data: MediaQueryData.fromView(tester.view)
+            .copyWith(disableAnimations: true),
         child: Scaffold(
           body: Align(alignment: Alignment.bottomCenter, child: tray),
         ),

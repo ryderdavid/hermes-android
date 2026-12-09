@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../services/android_share_intent_service.dart';
 import '../theme/hermes_theme.dart';

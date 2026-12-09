@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A Markdown table column as wide as its content, up to [max]; longer cells
 /// wrap at [max]. Being an [IntrinsicColumnWidth], it makes flutter_markdown

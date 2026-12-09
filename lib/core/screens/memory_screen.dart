@@ -6,7 +6,7 @@
 //       content: "User name..."
 //
 // API: GET /api/config returns the full config including memory.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../widgets/hermes_components.dart';
 import '../services/connection_manager.dart';
 

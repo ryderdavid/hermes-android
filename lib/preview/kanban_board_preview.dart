@@ -7,7 +7,7 @@
 // The scenario menu sits in the preview's own frame, outside the board
 // screen, and only swaps the fixture; nothing reads or changes a live job.
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/screens/kanban_board_screen.dart';
 import '../core/services/kanban_board_source.dart';

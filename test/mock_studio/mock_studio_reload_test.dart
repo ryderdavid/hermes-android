@@ -1,7 +1,7 @@
 // hmy-b9hc.4.8: the Studio's page is destroyed on memory pressure and
 // loaded again on return, and a page whose process died is loaded again
 // from the Studio (design MS8; placement rule W5).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/trusted_host/webview_reclaim.dart';

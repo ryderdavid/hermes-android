@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_activity.dart';
@@ -7,6 +7,7 @@ import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/activity_row.dart';
 
 import 'support/l10n_test_utils.dart';
+
 import 'package:hermes_android/core/expressive/loading.dart';
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
@@ -355,9 +356,8 @@ void main() {
         Scaffold(
           body: Builder(
             builder: (context) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: const TextScaler.linear(3)),
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(3)),
               child: ListView(
                 children: [
                   ActivityRow.notice(
@@ -388,9 +388,8 @@ void main() {
         Scaffold(
           body: Builder(
             builder: (context) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: const TextScaler.linear(3)),
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(3)),
               child: ListView(
                 children: [
                   ActivityRow.tool(

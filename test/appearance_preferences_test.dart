@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/services/appearance_preferences.dart';
 import 'package:hermes_android/core/services/config_backup_service.dart';
@@ -130,15 +130,13 @@ void main() {
         const ColorSource.seed(Color(0xFFE91E63)),
       );
       await sourceStore.setPureBlack(true);
-      final backup = await (await _backupService(
-        sourcePrefs,
-      )).export(appVersion: 'test');
+      final backup = await (await _backupService(sourcePrefs))
+          .export(appVersion: 'test');
 
       final targetPrefs = await _prefs({});
       appearanceSelection.value = const AppearanceSettings();
-      await (await _backupService(
-        targetPrefs,
-      )).import(backup, mode: ConfigImportMode.merge);
+      await (await _backupService(targetPrefs))
+          .import(backup, mode: ConfigImportMode.merge);
 
       const expected = AppearanceSettings(
         themeMode: ThemeMode.dark,

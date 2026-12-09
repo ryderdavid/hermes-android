@@ -1,6 +1,6 @@
 // Two gaps closed: a new gateway replay epoch reseeds the surfaces, and an
 // Image on a card never loads an arbitrary remote URL when it is drawn.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/services/capability_registry.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_image.dart';

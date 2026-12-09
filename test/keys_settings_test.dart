@@ -1,6 +1,6 @@
 // Settings › Keys (openspec keys-settings 3.1, 3.2): parsing of keys.list /
 // keys.get, grouping, row wording, and the detail page actions.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/key_slot.dart';
 import 'package:hermes_android/core/screens/key_detail_screen.dart';
@@ -60,9 +60,8 @@ void main() {
         KeyStatus.unknown,
       );
       expect(
-        KeySlot.singleFromJson(
-          keysGetFixture('MCP_FASTMAIL_API_KEY'),
-        )!.itemTitle,
+        KeySlot.singleFromJson(keysGetFixture('MCP_FASTMAIL_API_KEY'))!
+            .itemTitle,
         'Fastmail MCP',
       );
     });
@@ -234,9 +233,8 @@ void main() {
       tester,
     ) async {
       final source = FakeKeysSource();
-      final ynab = KeySlot.listFromJson(
-        keysListFixture(),
-      ).slots.firstWhere((s) => s.id == 'YNAB_API_KEY');
+      final ynab = KeySlot.listFromJson(keysListFixture()).slots
+          .firstWhere((s) => s.id == 'YNAB_API_KEY');
       await tester.pumpWidget(
         _app(
           KeyDetailScreen(

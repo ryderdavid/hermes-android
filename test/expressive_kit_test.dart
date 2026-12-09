@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/expressive/expressive.dart';
@@ -48,9 +48,8 @@ void main() {
       const curve = SpringCurve(HermesSprings.spatialFast);
       expect(curve.transform(0), 0);
       expect(curve.transform(1), 1);
-      final peak = [
-        for (var t = 0.0; t <= 1; t += 0.01) curve.transform(t),
-      ].reduce((a, b) => a > b ? a : b);
+      final peak = [for (var t = 0.0; t <= 1; t += 0.01) curve.transform(t)]
+          .reduce((a, b) => a > b ? a : b);
       expect(peak, greaterThan(1.0));
     });
 

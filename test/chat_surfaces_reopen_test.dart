@@ -4,7 +4,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
@@ -21,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support/a2ui_payloads.dart';
 import 'support/fake_thread_gateway.dart';
 import 'support/fake_voice_composer_adapter.dart';
+import 'support/either_material.dart';
 
 const _sessionId = 'stored-reopen';
 const _cardKey = Key('surface-card-$a2uiSurfaceId');
@@ -191,7 +192,7 @@ void main() {
       expect(find.byKey(_cardKey), findsOneWidget, reason: visit);
       if (visit == 'first') {
         expect(find.text('Sum: 5'), findsOneWidget);
-        await tester.enterText(find.byType(TextField).at(0), '10');
+        await tester.enterText(anyTextField.at(0), '10');
         await tester.pump();
         expect(find.text('Sum: 13'), findsOneWidget);
         // Past the store's debounce, so the edit is written.

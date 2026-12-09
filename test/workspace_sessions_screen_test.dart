@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/chat_icons/chat_mark.dart';
 import 'package:hermes_android/core/expressive/expressive.dart';
@@ -11,10 +11,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/hermes_components.dart';
 import 'package:hermes_android/core/widgets/hermes_shell.dart';
+
 import 'support/animation_settle.dart';
 import 'support/l10n_test_utils.dart';
+
 import 'package:hermes_android/l10n/app_localizations.dart';
+
 import 'support/app_notice_host.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Session _session(

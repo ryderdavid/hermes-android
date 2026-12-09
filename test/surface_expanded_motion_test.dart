@@ -2,7 +2,7 @@
 // out on the default effects spring (material-expressive-design "Spring
 // motion"), not the dialog route's fixed-duration ease, and open and close
 // at once under reduced motion.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/expressive/springs.dart';

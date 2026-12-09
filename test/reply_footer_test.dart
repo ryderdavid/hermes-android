@@ -2,7 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
@@ -255,9 +255,8 @@ void main() {
       expect(_replyPainter(tester).color, muted);
       expect(
         tester.widget<Icon>(find.byIcon(HermesIcons.contentCopy)).color ??
-            IconTheme.of(
-              tester.element(find.byIcon(HermesIcons.contentCopy)),
-            ).color,
+            IconTheme.of(tester.element(find.byIcon(HermesIcons.contentCopy)))
+                .color,
         muted,
       );
       await pump(selected: true);
@@ -275,9 +274,8 @@ void main() {
       const side = 48;
       final image = await tester.runAsync(() async {
         final recorder = ui.PictureRecorder();
-        const ReplyLinePainter(
-          color: Color.fromARGB(255, 255, 255, 255),
-        ).paint(ui.Canvas(recorder), const Size.square(48));
+        const ReplyLinePainter(color: Color.fromARGB(255, 255, 255, 255))
+            .paint(ui.Canvas(recorder), const Size.square(48));
         final picture = recorder.endRecording();
         final raster = await picture.toImage(side, side);
         return raster.toByteData(format: ui.ImageByteFormat.rawRgba);

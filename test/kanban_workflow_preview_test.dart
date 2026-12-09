@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/kanban_board.dart';
@@ -334,15 +334,15 @@ void main() {
       }
       // Interrupted intake: the codex link is verified only after recovery.
       expect(
-        kanbanWorkflowFixture(
-          KanbanWorkflowStep.intakeHeld,
-        ).batch.laneOf(_ids.codex)!.linkVerified,
+        kanbanWorkflowFixture(KanbanWorkflowStep.intakeHeld).batch
+            .laneOf(_ids.codex)!
+            .linkVerified,
         isFalse,
       );
       expect(
-        kanbanWorkflowFixture(
-          KanbanWorkflowStep.intakeRecovered,
-        ).batch.laneOf(_ids.codex)!.linkVerified,
+        kanbanWorkflowFixture(KanbanWorkflowStep.intakeRecovered).batch
+            .laneOf(_ids.codex)!
+            .linkVerified,
         isTrue,
       );
     });

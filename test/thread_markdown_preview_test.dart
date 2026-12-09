@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
@@ -333,9 +333,8 @@ void main() {
       'code span paragraph': '`${_prose(2700)}`',
       'open fence': '```\n${'const x = 1;\n' * 9000}```',
       'single line fence': '```json\n${'{"k":1},' * 14000}\n```',
-      'list': [
-        for (var i = 0; i < 3500; i++) '- **Step $i:** ran `check_$i`.',
-      ].join('\n'),
+      'list': [for (var i = 0; i < 3500; i++) '- **Step $i:** ran `check_$i`.']
+          .join('\n'),
     };
     for (final MapEntry(key: name, value: summary) in giants.entries) {
       testWidgets('a ~110 KB $name is parsed from a bounded head', (

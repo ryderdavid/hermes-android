@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/chat_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
@@ -12,6 +12,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
+import 'support/either_material.dart';
 
 // Chat-level flows of contextual visual replies on FIXTURE revision files
 // (owner decision R13). The prompt transport is the test seam; no gateway,
@@ -145,7 +146,7 @@ Future<_Prompt> _pumpChat(
   return prompt;
 }
 
-Finder _composerField() => find.byType(TextField).hitTestable();
+Finder _composerField() => anyTextField.hitTestable();
 
 void main() {
   setUp(() {
@@ -205,13 +206,10 @@ void main() {
     // The chat's own composer, under the document.
     final footer = find.byKey(const Key('workspace-footer'));
     expect(footer, findsOneWidget);
-    expect(
-      find.descendant(of: footer, matching: find.byType(TextField)),
-      findsOneWidget,
-    );
+    expect(find.descendant(of: footer, matching: anyTextField), findsOneWidget);
 
     await tester.enterText(
-      find.descendant(of: footer, matching: find.byType(TextField)),
+      find.descendant(of: footer, matching: anyTextField),
       'soften the headline',
     );
     await tester.tap(
@@ -248,13 +246,13 @@ void main() {
 
     // A draft typed in full view survives Back.
     await tester.enterText(
-      find.descendant(of: footer, matching: find.byType(TextField)),
+      find.descendant(of: footer, matching: anyTextField),
       'half a thought',
     );
     await tester.tap(find.byKey(const Key('workspace-close')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('workspace-fullscreen')), findsNothing);
-    final field = tester.widget<TextField>(_composerField());
+    final field = (tester.widget(_composerField()) as dynamic);
     expect(field.controller!.text, 'half a thought');
 
     // Transcript: message once, reply once, r1 superseded, r2 head.
@@ -278,7 +276,7 @@ void main() {
     await tester.pumpAndSettle();
     final footer = find.byKey(const Key('workspace-footer'));
     await tester.enterText(
-      find.descendant(of: footer, matching: find.byType(TextField)),
+      find.descendant(of: footer, matching: anyTextField),
       'thanks',
     );
     await tester.tap(

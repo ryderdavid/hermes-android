@@ -1,5 +1,6 @@
 import 'dart:ui' show Tristate;
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
@@ -9,6 +10,7 @@ import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'support/composer_harness.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 Future<ComposerScaffoldState> _pump(
@@ -455,9 +457,8 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           theme: hermesTheme(Brightness.light),
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(scale)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
             child: child!,
           ),
           home: ComposerScaffold(host: ComposerHost()),

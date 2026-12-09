@@ -1,12 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'dart:io';
 
 import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/core/widgets/hermes_shell.dart';
+
 import 'support/l10n_test_utils.dart';
+
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 /// The test environment's default font is Ahem (1em squares), which makes
@@ -67,9 +70,8 @@ Future<void> _pumpShell(
         builder: (context) => MediaQuery(
           // Keep the real view metrics; only override the text scale, so the
           // shell still sees the width the test configured.
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
           child: HermesShell(
             initialDestination: initial,
             badges: badges,

@@ -2,7 +2,7 @@
 // without animation. Nothing in a card keeps a ticker running, and a value
 // that changes is drawn in its new state on the next frame.
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/surface_wire.dart';
 
@@ -10,7 +10,10 @@ import 'support/a2ui_harness.dart';
 import 'support/a2ui_payloads.dart';
 import 'support/catalog_payloads.dart';
 import 'support/l10n_test_utils.dart';
+
 import 'package:hermes_android/core/expressive/loading.dart';
+
+import 'support/either_material.dart';
 
 Future<A2uiProbe> _pump(
   WidgetTester tester,
@@ -103,7 +106,7 @@ void main() {
       Duration.zero,
     );
 
-    tester.widget<Slider>(find.byType(Slider)).onChanged!(8);
+    (tester.widget(anySlider) as dynamic).onChanged!(8.0);
     await tester.pump();
     // The new value is drawn on the very next frame, not eased toward.
     expect(lastBar(), 1080);
@@ -190,7 +193,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester, controls(), reduced: true);
-      final slider = tester.element(find.byType(Slider));
+      final slider = tester.element(anySlider);
       final theme = Theme.of(slider);
       expect(theme.splashFactory, NoSplash.splashFactory);
       expect(theme.sliderTheme.overlayShape, SliderComponentShape.noOverlay);
@@ -211,12 +214,12 @@ void main() {
     testWidgets('a continuous slider is at its new value on the next frame, '
         'with nothing left running', (tester) async {
       await _pump(tester, controls(), reduced: true);
-      final slider = find.byType(Slider);
-      expect(tester.widget<Slider>(slider).value, 4);
+      final slider = anySlider;
+      expect((tester.widget(slider) as dynamic).value, 4);
       final box = tester.getRect(slider);
       await tester.tapAt(Offset(box.left + box.width * 0.9, box.center.dy));
       await tester.pump();
-      expect(tester.widget<Slider>(slider).value, greaterThan(7));
+      expect((tester.widget(slider) as dynamic).value, greaterThan(7));
       // No splash, no overlay: the press leaves no ink behind.
       await tester.tap(find.text('Go'));
       await tester.pump();
@@ -229,7 +232,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester, controls(), reduced: false);
-      final theme = Theme.of(tester.element(find.byType(Slider)));
+      final theme = Theme.of(tester.element(anySlider));
       expect(theme.splashFactory, isNot(NoSplash.splashFactory));
       expect(
         theme.sliderTheme.overlayShape,
@@ -303,8 +306,8 @@ void main() {
       await input('radio', find.text('NAS'));
       await input('chip', find.text('Photos'));
       await input('check box', find.text('Only tell me on failure'));
-      await input('text field focus', find.byType(TextField).first);
-      final slider = tester.getRect(find.byType(Slider));
+      await input('text field focus', anyTextField.first);
+      final slider = tester.getRect(anySlider);
       await tester.tapAt(
         Offset(slider.left + slider.width * 0.9, slider.center.dy),
       );
@@ -351,7 +354,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.textContaining('2026'));
       expect(await framesUntilStill(tester), lessThanOrEqualTo(3));
-      expect(find.byType(DatePickerDialog), findsOneWidget);
+      expect(anyDatePickerDialog, findsOneWidget);
     });
 
     testWidgets('an expanded diagram opens within two frames', (tester) async {

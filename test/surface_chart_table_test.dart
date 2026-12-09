@@ -4,7 +4,7 @@
 // Table with a one-line reason; the summary alone only when no table can be
 // formed. The source chip and the screen-reader text stay.
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_charts.dart';
 import 'package:hermes_android/core/surfaces/a2ui/hermes_data_components.dart';

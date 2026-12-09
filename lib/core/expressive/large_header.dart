@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The Material 3 Expressive large header for a destination: an emphasized,
 /// left-aligned 36sp title with an optional subtitle, placed at the top of

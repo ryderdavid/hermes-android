@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hermes_android/core/surfaces/chat_surfaces_binding.dart';
 import 'package:hermes_android/core/surfaces/surface_renderer.dart';
 import 'package:hermes_android/core/surfaces/surface_renderers.dart';

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:ui'
     show DisplayFeature, DisplayFeatureState, DisplayFeatureType, Tristate;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/kanban_board.dart';

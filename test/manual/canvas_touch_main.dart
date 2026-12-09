@@ -5,7 +5,7 @@
 //   flutter run -t test/manual/canvas_touch_main.dart -d <device>
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hermes_android/core/trusted_host/trusted_host_controller.dart';
 import 'package:hermes_android/core/widgets/trusted_host_view.dart';
 

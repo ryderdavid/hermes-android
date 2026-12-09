@@ -1,7 +1,7 @@
 import 'package:a2ui_core/a2ui_core.dart' show ComponentNode, ResolvedBinding;
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:a2ui_flutter/basic_catalog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/hermes_theme.dart';

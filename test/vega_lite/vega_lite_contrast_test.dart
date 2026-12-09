@@ -8,7 +8,7 @@
 // fallback text) as rendered. Colours seven to twelve (the series colours
 // mixed toward the surface, as a pie's slices) are recorded, not held: a
 // view with more than six categories is told apart by its legend too.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/surface_renderer.dart';

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/widgets/legacy_transport_notice.dart';
 import 'package:hermes_android/core/models/gateway_turn_contract.dart';
@@ -19,6 +19,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_voice_composer_adapter.dart';
+
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
@@ -1249,17 +1250,17 @@ ProjectsTreeOverview _projectOverview(String label, String sessionId) {
 }
 
 GatewayTurnRecoveryState _acceptedState() =>
-    GatewayTurnRecoveryState.initial(
-      clientTurnId: _clientTurnId,
-    ).markSubmissionStarted().applyAck(
-      const GatewayTurnAck(
-        clientTurnId: _clientTurnId,
-        turnId: _turnId,
-        status: GatewayRecoveryTurnStatus.accepted,
-        lastSeq: 0,
-        created: true,
-      ),
-    );
+    GatewayTurnRecoveryState.initial(clientTurnId: _clientTurnId)
+        .markSubmissionStarted()
+        .applyAck(
+          const GatewayTurnAck(
+            clientTurnId: _clientTurnId,
+            turnId: _turnId,
+            status: GatewayRecoveryTurnStatus.accepted,
+            lastSeq: 0,
+            created: true,
+          ),
+        );
 
 GatewayTurnRecoveryState _completedState(String text) {
   final page = GatewayTurnReconcilePage.fromWire(

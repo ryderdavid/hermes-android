@@ -2,7 +2,7 @@
 // task 3.4; material-expressive-design "Accessibility floors"): the card's
 // text and "Open on the Mac", the opt-in page and its dialog, and the
 // workspace note, in light, dark and pure black for both golden seeds.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/mcp_apps_settings_screen.dart';
 import 'package:hermes_android/core/surfaces/mcp_app/mcp_app_binding.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/expressive/expressive.dart';
 import 'package:hermes_android/core/screens/appearance_screen.dart';
@@ -99,9 +99,9 @@ void main() {
 
     expect(prefs.getBool(AppearancePreferences.pureBlackKey), isTrue);
     expect(
-      Theme.of(
-        tester.element(find.byType(AppearanceScreen)),
-      ).colorScheme.surface,
+      Theme.of(tester.element(find.byType(AppearanceScreen)))
+          .colorScheme
+          .surface,
       const Color(0xFF000000),
     );
   });

@@ -12,7 +12,7 @@
 /// See `docs/ANDROID_DAILY_DRIVER_ROADMAP.md`.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/hermes_project.dart';
 import '../theme/hermes_theme.dart';

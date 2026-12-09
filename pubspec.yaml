@@ -54,7 +54,7 @@ dependencies:
   # Notifications
   flutter_local_notifications: ^18.0.0
   cryptography: ^2.7.0
-  dynamic_color: ^1.9.0
+  dynamic_color: ^2.1.0
   local_auth: ^3.0.2
   webview_flutter: ^4.14.1
   webview_flutter_android: ^4.14.1
@@ -72,6 +72,8 @@ dependencies:
   # Charts of the Hermes catalog (design D11). MIT. Pinned exactly; used only
   # in lib/core/surfaces/a2ui/hermes_charts.dart.
   fl_chart: 1.3.2
+  material_ui: ^1.13.0
+  material_3_expressive: ^1.2.4
 
 dev_dependencies:
   flutter_test:

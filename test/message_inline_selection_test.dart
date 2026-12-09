@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
@@ -518,11 +518,9 @@ void main() {
       final region = tester.state<SelectableRegionState>(
         find.byType(SelectableRegion),
       );
-      expect(
-        region.contextMenuButtonItems.map((item) => item.type),
-        [ContextMenuButtonType.selectAll],
-        reason: 'nothing left selected to copy',
-      );
+      expect(region.contextMenuButtonItems.map((item) => item.type), [
+        ContextMenuButtonType.selectAll,
+      ], reason: 'nothing left selected to copy');
       // Teardown of the selection does not steal focus back.
       await tester.pump(const Duration(seconds: 1));
       expect(field.hasFocus, isTrue);

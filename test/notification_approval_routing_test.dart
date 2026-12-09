@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/workspace_screen.dart';
@@ -175,42 +175,43 @@ void main() {
     },
   );
 
-  testWidgets('a cold-launch notification tap delivered twice is handled once', (
-    tester,
-  ) async {
-    final prefs = await SharedPreferences.getInstance();
-    final manager = await ConnectionManager.create(
-      prefs,
-      credentialStore: _MemoryCredentialStore(),
-    );
-    await manager.saveConnection('Profile A', '127.0.0.1', 1, 'key-a');
-    final target = manager.getConnections().single;
-    await tester.pumpWidget(HermesApp(connManager: manager));
-    await tester.pump();
+  testWidgets(
+    'a cold-launch notification tap delivered twice is handled once',
+    (tester) async {
+      final prefs = await SharedPreferences.getInstance();
+      final manager = await ConnectionManager.create(
+        prefs,
+        credentialStore: _MemoryCredentialStore(),
+      );
+      await manager.saveConnection('Profile A', '127.0.0.1', 1, 'key-a');
+      final target = manager.getConnections().single;
+      await tester.pumpWidget(HermesApp(connManager: manager));
+      await tester.pump();
 
-    // The same tap arrives via launch details AND onDidReceiveNotificationResponse.
-    NotificationResponse response() => NotificationResponse(
-      id: 11,
-      actionId: 'approve',
-      payload: jsonEncode({
-        'connectionId': target.id,
-        'sessionId': 's-11',
-        'requestId': 'request-11',
-      }),
-      notificationResponseType:
-          NotificationResponseType.selectedNotificationAction,
-    );
-    notificationResponseHandler!(response());
-    await tester.pump();
-    notificationResponseHandler!(response());
-    await tester.pump();
+      // The same tap arrives via launch details AND onDidReceiveNotificationResponse.
+      NotificationResponse response() => NotificationResponse(
+        id: 11,
+        actionId: 'approve',
+        payload: jsonEncode({
+          'connectionId': target.id,
+          'sessionId': 's-11',
+          'requestId': 'request-11',
+        }),
+        notificationResponseType:
+            NotificationResponseType.selectedNotificationAction,
+      );
+      notificationResponseHandler!(response());
+      await tester.pump();
+      notificationResponseHandler!(response());
+      await tester.pump();
 
-    // One pending approval, not two: the duplicate tap must not re-run.
-    expect(pendingNotificationApprovals.value, hasLength(1));
-    expect(pendingNotificationApprovals.value.single.requestId, 'request-11');
+      // One pending approval, not two: the duplicate tap must not re-run.
+      expect(pendingNotificationApprovals.value, hasLength(1));
+      expect(pendingNotificationApprovals.value.single.requestId, 'request-11');
 
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets('the approval notice Review action does not stack a second route '
       'over the notification-opened screen', (tester) async {

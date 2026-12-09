@@ -1,5 +1,5 @@
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Colors for fenced code: one quiet, nearly neutral slab with a hairline
 /// keyline and restrained syntax hues.

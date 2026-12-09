@@ -1,7 +1,7 @@
 // surface-guardrails-and-baseline task 2.2: each renderer has one trust
 // tier, decided in `surface_renderers.dart`; a renderer without a tier is
 // never drawn and its surface shows the fallback text.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/a2ui/a2ui_surface_renderer.dart';
 import 'package:hermes_android/core/surfaces/canvas/canvas_surface_renderer.dart';

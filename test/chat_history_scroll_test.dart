@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -451,8 +451,7 @@ void main() {
           {'role': 'user', 'content': 'stay in history'},
           {
             'role': 'assistant',
-            'content':
-                'first materialized delta and a second delta of the same message',
+            'content': 'first materialized delta and a second delta of the same message',
           },
         ]);
         await tester.pumpAndSettle();

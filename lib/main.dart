@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+
 import 'core/widgets/hermes_components.dart';
 import 'core/widgets/keyboard_inset_guard.dart';
 import 'core/widgets/pending_approvals_inbox.dart';
@@ -10,7 +11,9 @@ import 'core/services/pending_approval_inbox.dart';
 import 'core/services/app_notices.dart';
 import 'core/services/approval_notice.dart';
 import 'core/widgets/approval_notice.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'core/services/android_launch_intent_service.dart';
 import 'core/services/android_share_intent_service.dart';
 import 'core/services/appearance_preferences.dart';
@@ -28,15 +31,19 @@ import 'core/services/turn_notification_service.dart';
 import 'core/screens/restorable_routes.dart';
 import 'core/screens/workspace_screen.dart';
 import 'core/theme/hermes_theme.dart';
+import 'core/theme/legacy_material.dart';
 import 'core/utils/responsive.dart';
 import 'core/widgets/config_backup_card.dart';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'package:hermes_android/core/l10n/l10n.dart';
+
 import 'core/expressive/expressive.dart';
 import 'core/surfaces/surfaces_preference.dart';
 import 'core/chat_icons/chat_icon_settings.dart';
 import 'core/expressive/loading.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 void main() {
@@ -701,7 +708,9 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
             child: ApprovalNoticeHost(
               controller: _approvalNotice,
               onReview: _reviewApprovalNotice,
-              child: child!,
+              // Packages still on the bundled Material library read the
+              // app's theme through this (legacy_material.dart).
+              child: LegacyMaterialBridge(child: child!),
             ),
           ),
         );

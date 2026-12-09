@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/theme/hermes_theme.dart';
@@ -296,9 +296,10 @@ void main() {
     expect(state.scroll.position.pixels, 0);
     expect(find.byKey(ChatHeaderEdgeFade.fadeKey), findsNothing);
     final top = _headerBottom(tester);
-    final ink = Theme.of(
-      tester.element(find.byType(Scaffold)),
-    ).colorScheme.onSurface.withAlpha(255);
+    final ink = Theme.of(tester.element(find.byType(Scaffold)))
+        .colorScheme
+        .onSurface
+        .withAlpha(255);
     var shot = await _capture(tester);
     expect(shot.at(260, top), ink, reason: 'first row fully readable');
 

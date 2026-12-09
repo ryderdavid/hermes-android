@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Transcript edge fades shared by the chat's two scroll boundaries: the
 // navigation backdrop under the floating composer (hmy-qwu) and its mirror

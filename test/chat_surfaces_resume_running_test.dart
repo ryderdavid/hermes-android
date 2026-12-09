@@ -4,7 +4,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/l10n/l10n.dart';
@@ -19,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support/a2ui_payloads.dart';
 import 'support/fake_thread_gateway.dart';
 import 'support/fake_voice_composer_adapter.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _sessionId = 'stored-ask';

@@ -2,7 +2,7 @@
 // waiting card's chat is not the screen in front, a pill under the page
 // header that never covers the composer, Review opens the chat at its card,
 // dismiss closes it, and opening the chat by other means clears it.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_approval.dart';
 import 'package:hermes_android/core/services/approval_notice.dart';

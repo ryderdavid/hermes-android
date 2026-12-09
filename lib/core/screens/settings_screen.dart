@@ -1,7 +1,7 @@
 // Settings screen for model selection, theme toggle, and app info.
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../widgets/surface_inspector_setting_tile.dart';
 import '../widgets/hermes_components.dart';
 import 'package:flutter_tts/flutter_tts.dart';

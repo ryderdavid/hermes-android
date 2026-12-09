@@ -5,7 +5,7 @@
 // screen with the trailing drawer open, flat and with a half-open hinge.
 import 'dart:ui' show DisplayFeature;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/surfaces_preference.dart';
 import 'package:shared_preferences/shared_preferences.dart';

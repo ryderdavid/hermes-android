@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/expressive/loading.dart';
@@ -8,6 +8,7 @@ import 'package:hermes_android/core/widgets/floating_composer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/thread_chat_harness.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 void main() {

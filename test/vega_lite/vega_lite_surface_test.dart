@@ -4,7 +4,7 @@
 // catalog chart has; a tap opens the live page in the workspace, drawn in
 // the Hermes theme and again when the theme changes. A spec the page
 // refuses, or a poster that cannot be made, shows the fallback text.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/artifacts/html_poster.dart';
 import 'package:hermes_android/core/surfaces/chat_surfaces_binding.dart';

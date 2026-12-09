@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/screens/settings_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
@@ -73,7 +73,9 @@ void main() {
               .first,
         );
         final modelPicker = find.descendant(
-          of: find.ancestor(of: modelLabel, matching: find.byType(Column)).first,
+          of: find
+              .ancestor(of: modelLabel, matching: find.byType(Column))
+              .first,
           matching: find.byType(DropdownButtonFormField<String>),
         );
         await tester.ensureVisible(modelPicker);

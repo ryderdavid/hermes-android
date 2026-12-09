@@ -4,7 +4,7 @@
 // its controls are inert until the committed snapshot; a screen reader hears
 // once that it is arriving and once that it is ready; a withdrawn card fades
 // out (at once under reduced motion).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/chat_surfaces_binding.dart';
@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support/a2ui_payloads.dart';
 import 'support/fake_surfaces.dart';
 import 'support/l10n_test_utils.dart';
+import 'support/either_material.dart';
 
 const _id = a2uiSurfaceId;
 const _title = 'Gateway hosting options';
@@ -405,9 +406,9 @@ void main() {
       expect(button, findsOneWidget);
       final pressable = find.ancestor(
         of: button,
-        matching: find.bySubtype<ButtonStyleButton>(),
+        matching: anyButtonStyleButton,
       );
-      expect(tester.widget<ButtonStyleButton>(pressable).onPressed, isNull);
+      expect((tester.widget(pressable) as dynamic).onPressed, isNull);
       expect(
         tester.getSemantics(pressable),
         isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
@@ -420,13 +421,13 @@ void main() {
       await _settle(tester);
       expect(
         tester
-            .widget<ButtonStyleButton>(
+            .widget<Widget>(
               find.ancestor(
                 of: find.text('Use Mac Studio'),
-                matching: find.bySubtype<ButtonStyleButton>(),
+                matching: anyButtonStyleButton,
               ),
             )
-            .onPressed,
+            .eitherOnPressed,
         isNotNull,
       );
       await tester.tap(find.text('Use Mac Studio'));
@@ -455,7 +456,7 @@ void main() {
         data: {'note': ''},
       );
       await _send(tester, binding, SurfaceEventType.stream, _part(0, shell));
-      final field = find.byType(TextField);
+      final field = anyTextField;
       expect(field, findsOneWidget);
       expect(
         tester.getSemantics(field),

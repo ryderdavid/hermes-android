@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:a2ui_core/a2ui_core.dart' show ComponentNode;
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../expressive/spring_route.dart';
 import '../../l10n/l10n.dart';

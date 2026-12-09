@@ -2,7 +2,7 @@
 /// first-repository access decisions (`scope_decision`).
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../expressive/spring_widgets.dart';
 import '../l10n/l10n.dart';

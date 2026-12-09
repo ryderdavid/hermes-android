@@ -7,7 +7,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -26,6 +26,7 @@ import 'package:hermes_android/core/widgets/reply_footer.dart';
 import 'support/fake_voice_composer_adapter.dart';
 import 'support/inert_turn_application_session.dart';
 import 'support/thread_chat_harness.dart';
+
 import 'package:hermes_android/core/theme/hermes_icons.dart';
 
 const _fixtureKey = 'fixture-key';
@@ -84,9 +85,9 @@ http.Client _historyClient(List<Map<String, dynamic>> rows) {
         headers: {'content-type': 'application/json'},
       );
     }
-    final child = RegExp(
-      r'/api/sessions/(child-of-\d+)$',
-    ).firstMatch(request.url.path)?.group(1);
+    final child = RegExp(r'/api/sessions/(child-of-\d+)$')
+        .firstMatch(request.url.path)
+        ?.group(1);
     if (child != null) {
       return http.Response(
         jsonEncode({

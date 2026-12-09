@@ -7,7 +7,7 @@
 // against the nearest fill painted under it. Disabled buttons are exempt
 // (WCAG 1.4.3 inactive components). Values are recorded in mock-studio
 // design.md, "Material Expressive conformance".
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/mock/mock_binding.dart';
 import 'package:hermes_android/core/surfaces/mock/mock_poster_card.dart';

@@ -1,7 +1,7 @@
 // The artboard in the Studio chrome (design MS8b, hmy-b9hc.4.11): the
 // toggle, its default by window width, the owner's choice holding, and
 // comments carrying the frame they were made on.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/surfaces/mock/mock_comments.dart';
 import 'package:hermes_android/core/surfaces/mock/mock_wire.dart';

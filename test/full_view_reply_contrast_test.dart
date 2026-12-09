@@ -2,7 +2,7 @@
 // Material Expressive 4.5:1 text floor under hermesTheme, light and dark,
 // blue seed and Hermes gold, with and without pure black. Values are
 // recorded in surface-guardrails-and-baseline design.md.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/artifacts/artifact_full_view.dart';
@@ -10,6 +10,7 @@ import 'package:hermes_android/core/theme/hermes_theme.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 
 import 'goldens/golden_harness.dart' show goldenMatrix;
+import 'support/either_material.dart';
 
 const _reply =
     '# Plan\n\nThe `deploy` step is [next](https://example.com).\n\n'
@@ -71,9 +72,9 @@ void main() {
           home: Scaffold(body: FullViewReply(reply: ValueNotifier(_reply))),
         ),
       );
-      final onSurface = Theme.of(
-        tester.element(find.byType(MarkdownBody)),
-      ).colorScheme.onSurface;
+      final onSurface = Theme.of(tester.element(find.byType(MarkdownBody)))
+          .colorScheme
+          .onSurface;
       final sheet = tester
           .widget<MarkdownBody>(find.byType(MarkdownBody))
           .styleSheet!;
@@ -82,7 +83,7 @@ void main() {
             find
                 .descendant(
                   of: find.byType(FullViewReply),
-                  matching: find.byType(Material),
+                  matching: anyMaterial,
                 )
                 .first,
           )

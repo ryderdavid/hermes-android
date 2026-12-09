@@ -1,7 +1,7 @@
 // The project access request (scope decision) card is a transcript item at
 // the turn that asked (hmy-06un): placed like approval and question cards,
 // scrolling with the chat, and settling to a one-line receipt.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

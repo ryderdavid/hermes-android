@@ -4,7 +4,7 @@
 // approved 2026-12-03 mock (Main, Decided boards).
 // The code area is the hmy-ksqj.2 ApprovalCodeView wired in at integration
 // (a verified "Python formatted" view with Original and Copy original).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/approval_card_record.dart';
 import 'package:hermes_android/core/models/gateway_approval.dart';

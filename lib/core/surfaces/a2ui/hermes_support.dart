@@ -1,5 +1,5 @@
 import 'package:a2ui_core/a2ui_core.dart' show ResolvedBinding;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../theme/hermes_theme.dart';
 import 'package:hermes_android/core/theme/hermes_icons.dart';

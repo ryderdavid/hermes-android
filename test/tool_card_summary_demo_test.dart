@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/models/gateway_activity.dart';
 import 'package:hermes_android/core/widgets/activity_row.dart';
@@ -15,8 +15,7 @@ void main() {
         'tool_id': 'call-1',
         'name': 'patch',
         'args': {
-          'path':
-              '/Users/ryder/Code/hermes-android/lib/core/widgets/gateway_activity_card.dart',
+          'path': '/Users/ryder/Code/hermes-android/lib/core/widgets/gateway_activity_card.dart',
         },
       })!,
       GatewayToolActivity.fromGatewayEvent('tool.start', {
@@ -73,9 +72,6 @@ void main() {
     );
     // A sentence summary stands on its own; the icon says it is a command.
     expect(find.text('Running a speed test'), findsOneWidget);
-    expect(
-      find.textContaining('Search files: ActivityRow'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Search files: ActivityRow'), findsOneWidget);
   });
 }
