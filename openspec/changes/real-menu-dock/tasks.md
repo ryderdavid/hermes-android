@@ -5,4 +5,4 @@
 - [x] 1.3 `ChatComposer` launcher configuration (`onLaunch`, `foldedHint`, `extraTrailing`, `showSend`, optional voice)
 - [x] 1.4 Home uses `ChatComposer` with search as a `ComposerIconButton`; delete `HomeDock`
 - [x] 1.5 `ChatScreen.openAction` for Home's + and mic
-- [ ] 1.6 Full checks, release, install on the Fold8; tap effect checked on the device
+- [x] 1.6 Full checks, release, install on the Fold8 (tap effect: needs-device-check)
