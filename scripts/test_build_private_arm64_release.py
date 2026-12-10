@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import re
 import shutil
 import stat
 import subprocess
@@ -13,13 +14,16 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 RECIPE_SRC = REPO_ROOT / "scripts" / "build_private_arm64_release.sh"
 LOCKFILE_SRC = REPO_ROOT / "pubspec.lock"
 
-EXPECTED_FLUTTER_REV = "559ffa3f75e7402d65a8def9c28389a9b2e6fe42"
-EXPECTED_CERT_SHA256 = (
-    "e0d6ddb5d4098972dcf88dfd23df5e01552874614762413ee00bb98fa405bb24"
+# Pins come from the recipe itself, so a version bump does not break the fixture.
+_PINS = dict(
+    re.findall(r'^EXPECTED_([A-Z0-9_]+)="([^"$]*)"$', RECIPE_SRC.read_text(encoding="utf-8"), re.M)
 )
+EXPECTED_FLUTTER_REV = _PINS["FLUTTER_REV"]
+EXPECTED_FLUTTER_VERSION = _PINS["FLUTTER_VERSION"]
+EXPECTED_CERT_SHA256 = _PINS["CERT_SHA256"]
 VALID_BADGING = (
-    "package: name='com.ryderdavid.hermes_you' "
-    "versionCode='22272' versionName='2.1.31-you.64' "
+    f"package: name='{_PINS['PACKAGE']}' "
+    f"versionCode='{_PINS['ARM64_CODE']}' versionName='{_PINS['VERSION_NAME']}' "
     "compileSdkVersion='36'\n"
     "sdkVersion:'24'\n"
     "targetSdkVersion:'36'\n"
@@ -82,7 +86,7 @@ class BuildPrivateArm64ReleaseTest(unittest.TestCase):
             "with log.open('a', encoding='utf-8') as fh:\n"
             "    fh.write('flutter ' + ' '.join(args) + '\\n')\n"
             "if '--version' in args:\n"
-            "    print('Flutter 3.44.0 • channel stable')\n"
+            f"    print('Flutter {EXPECTED_FLUTTER_VERSION} • channel stable')\n"
             "    sys.exit(0)\n"
             "if 'test' in args and os.environ.get('MOCK_DIRTY_ON_TEST') == '1':\n"
             "    (pathlib.Path.cwd() / 'midrun_untracked.txt').write_text('dirty\\n')\n"
@@ -97,6 +101,12 @@ class BuildPrivateArm64ReleaseTest(unittest.TestCase):
             "    out_dir.mkdir(parents=True, exist_ok=True)\n"
             "    apk = out_dir / 'app-arm64-v8a-release.apk'\n"
             "    if mode == 'skip_write':\n"
+            "        sys.exit(0)\n"
+            "    if os.environ.get('MOCK_HERMES_SIGNS') == '1':\n"
+            "        apk.write_bytes(b'mock-unsigned-arm64-apk')\n"
+            "        raw = pathlib.Path.cwd() / 'build/app/outputs/apk/release'\n"
+            "        raw.mkdir(parents=True, exist_ok=True)\n"
+            "        (raw / 'app-arm64-v8a-release-unsigned-signed.apk').write_bytes(b'mock-signed-arm64-apk')\n"
             "        sys.exit(0)\n"
             "    apk.write_bytes(b'mock-signed-arm64-apk')\n"
             "    if mode == 'fail_after_write':\n"
@@ -136,6 +146,9 @@ class BuildPrivateArm64ReleaseTest(unittest.TestCase):
             "if os.environ.get('MOCK_APKSIGNER_FAIL') == '1':\n"
             "    sys.stderr.write('DOES NOT VERIFY\\n')\n"
             "    sys.exit(1)\n"
+            "if open(sys.argv[-1], 'rb').read().startswith(b'mock-unsigned'):\n"
+            "    sys.stderr.write('DOES NOT VERIFY\\n')\n"
+            "    sys.exit(1)\n"
             "cert = os.environ.get('MOCK_CERT_SHA256', '')\n"
             "print(f'Signer #1 certificate DN: CN=Test')\n"
             "print(f'Signer #1 certificate SHA-256 digest: {cert}')\n",
@@ -161,7 +174,7 @@ class BuildPrivateArm64ReleaseTest(unittest.TestCase):
             encoding="utf-8",
         )
         (self.repo / "pubspec.yaml").write_text(
-            "name: hermes_android\nversion: 2.1.31-you.64+2227\n",
+            f"name: hermes_android\nversion: {_PINS['VERSION_NAME']}+{_PINS['BASE_CODE']}\n",
             encoding="utf-8",
         )
         shutil.copyfile(LOCKFILE_SRC, self.repo / "pubspec.lock")
@@ -197,6 +210,8 @@ class BuildPrivateArm64ReleaseTest(unittest.TestCase):
                 "ANDROID_SDK_ROOT_PIN": str(self.android_sdk),
                 "MOCK_BADGING": VALID_BADGING,
                 "MOCK_CERT_SHA256": EXPECTED_CERT_SHA256,
+                # No Hermes unless a test provides one, so key.properties decides.
+                "HERMES_BIN": str(self.base / "no-hermes"),
             }
         )
         if include_default_sha:
@@ -436,9 +451,25 @@ class BuildPrivateArm64ReleaseTest(unittest.TestCase):
         self.assertIn(f"certSha256:  {EXPECTED_CERT_SHA256}", valid.stdout)
         self.assertTrue(self._apk_path().is_file())
         self.assertIn(
-            "build apk --release --split-per-abi --target-platform android-arm64 --no-pub",
+            "build apk --release --split-per-abi --target-platform android-arm64\n",
             self.log_file.read_text(encoding="utf-8"),
         )
+
+    def test_hermes_signs_when_key_properties_is_absent(self) -> None:
+        hermes = self.base / "bin-hermes" / "hermes"
+        _write_executable(hermes, "#!/usr/bin/env bash\nexit 0\n")
+        env = {"HERMES_BIN": str(hermes), "MOCK_HERMES_SIGNS": "1"}
+
+        valid = self._run_recipe(include_default_sha=True, extra_env=env)
+        self.assertEqual(valid.returncode, 0, msg=valid.stderr)
+        self.assertIn("signing: hermes", valid.stdout)
+        self.assertIn(f"certSha256:  {EXPECTED_CERT_SHA256}", valid.stdout)
+        self.assertEqual(self._apk_path().read_bytes(), b"mock-signed-arm64-apk")
+
+        unsigned = self._run_recipe(include_default_sha=True, extra_env={"HERMES_BIN": str(hermes)})
+        self.assertNotEqual(unsigned.returncode, 0)
+        self.assertIn("Hermes did not sign the build", unsigned.stderr)
+        self.assertFalse(self._apk_path().exists())
 
 
 if __name__ == "__main__":

@@ -9,8 +9,11 @@
 #   into gitignored .dart_tool/cpu4-sdk and .dart_tool/cpu4-state/.
 # - Verifies all toolchain, lockfile, and release-identity pins before building.
 # - Never reads, lists, copies, symlinks, or relocates signing credentials.
-#   Artifact mode (the default) requires repo-root key.properties and fails
-#   non-zero if missing; pass --check-only explicitly for non-build verification.
+#   Artifact mode (the default) signs with Gradle when repo-root key.properties
+#   exists, otherwise through Hermes (`hermes apk sign`, run by the Gradle task
+#   hermesSignRelease after assembleRelease; the key stays in the Keychain).
+#   It fails non-zero when neither is available; pass --check-only explicitly
+#   for non-build verification.
 # - Clears generated APK outputs only when a validated build is about to start.
 #   Rejects and cleans failed builds; checks badging and the signer on the new APK.
 #
@@ -24,6 +27,7 @@
 #   ANDROID_STUDIO_JBR   (default: /Applications/Android Studio.app/Contents/jbr/Contents/Home)
 #   ANDROID_SDK_ROOT_PIN (default: /Users/ryder/Library/Android/sdk)
 #   EXPECTED_GIT_SHA     (mandatory unless --expected-sha is passed: exact 40-hex HEAD SHA)
+#   HERMES_BIN           (default: $HOME/.local/bin/hermes; Hermes signing without key.properties)
 
 set -euo pipefail
 
@@ -141,8 +145,22 @@ fail() {
   exit 1
 }
 
+# Signing: Gradle with repo-root key.properties, else Hermes. Decided before HOME
+# is replaced with the private one below.
+HERMES_SIGN_BIN="${HERMES_BIN:-$HOME/.local/bin/hermes}"
+export HERMES_BIN="$HERMES_SIGN_BIN"
+signing_mode() {
+  if [ -f "$REPO_ROOT/key.properties" ]; then
+    echo gradle
+  elif [ -x "$HERMES_SIGN_BIN" ]; then
+    echo hermes
+  else
+    echo none
+  fi
+}
+
 fail_no_signing() {
-  echo "ERROR: SIGNED_BUILD_BLOCKED: repo-root key.properties is not provisioned; artifact mode requires provisioned signing (pass --check-only for non-artifact verification). Refusing unsigned release build and not inspecting or relocating external credentials." >&2
+  echo "ERROR: SIGNED_BUILD_BLOCKED: neither repo-root key.properties nor Hermes signing ($HERMES_SIGN_BIN) is available; artifact mode requires provisioned signing (pass --check-only for non-artifact verification). Refusing unsigned release build and not inspecting or relocating external credentials." >&2
   exit 3
 }
 
@@ -209,9 +227,9 @@ grep -Eq "^version:[[:space:]]*${EXPECTED_VERSION_NAME}\+${EXPECTED_BASE_CODE}[[
   fail "pubspec.yaml version does not match ${EXPECTED_VERSION_NAME}+${EXPECTED_BASE_CODE}"
 echo "  pubspec.yaml version: ${EXPECTED_VERSION_NAME}+${EXPECTED_BASE_CODE} (ARM64 code ${EXPECTED_ARM64_CODE})"
 
-# In artifact mode, fail fast before SDK/build work if repo-root key.properties is absent.
+# In artifact mode, fail fast before SDK/build work if no signing is available.
 # Never read, list, copy, symlink, or relocate credentials.
-if [ "$CHECK_ONLY" = false ] && [ ! -f "$REPO_ROOT/key.properties" ]; then
+if [ "$CHECK_ONLY" = false ] && [ "$(signing_mode)" = none ]; then
   fail_no_signing
 fi
 
@@ -321,11 +339,12 @@ fi
 echo "==> [6/6] Checking provisioned signing and building signed ARM64 APK"
 verify_clean_pinned_source "pre-build"
 
-# Re-check presence of repo-root key.properties immediately before build;
+# Re-check signing immediately before build;
 # never read, list, copy, symlink, or relocate credentials.
-if [ ! -f "$REPO_ROOT/key.properties" ]; then
-  fail_no_signing
-fi
+SIGNING_MODE=$(signing_mode)
+[ "$SIGNING_MODE" != none ] || fail_no_signing
+echo "  signing: $SIGNING_MODE"
+HERMES_SIGNED_APK="$RAW_APK_OUTPUT_DIR/app-arm64-v8a-release-unsigned-signed.apk"
 
 trap finish_build EXIT
 purge_apk_outputs
@@ -340,6 +359,17 @@ BUILD_START_MARKER=$(mktemp "$PRIVATE_TMP/apk-build-start.XXXXXX")
   --release \
   --split-per-abi \
   --target-platform android-arm64
+
+# Hermes signing leaves the signed copy beside Gradle's unsigned APK; it replaces
+# Flutter's unsigned copy, and the checks below verify its signer like any other.
+if [ "$SIGNING_MODE" = hermes ]; then
+  [ -f "$HERMES_SIGNED_APK" ] && [ ! -L "$HERMES_SIGNED_APK" ] || \
+    fail "Hermes did not sign the build (no $HERMES_SIGNED_APK); see hermesSignRelease output above"
+  if [ "$HERMES_SIGNED_APK" -ot "$BUILD_START_MARKER" ]; then
+    fail "Hermes-signed APK predates current build start marker (stale output rejected)"
+  fi
+  cp -f -- "$HERMES_SIGNED_APK" "$APK_PATH"
+fi
 
 [ -f "$APK_PATH" ] || fail "Expected ARM64 APK not found at $APK_PATH"
 [ ! -L "$APK_PATH" ] || fail "Expected regular APK file at $APK_PATH, found symlink"
