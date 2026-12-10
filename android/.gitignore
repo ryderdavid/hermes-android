@@ -11,4 +11,6 @@ GeneratedPluginRegistrant.java
 # See https://flutter.dev/to/reference-keystore
 key.properties
 **/*.keystore
+# The shared debug key (not secret): every agent, sandbox and Mac signs debug builds alike.
+!app/debug.keystore
 **/*.jks
