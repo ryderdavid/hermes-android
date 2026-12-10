@@ -144,3 +144,45 @@ dependencies {
        }
    }
 }
+
+// Material You fork: release signing goes through Hermes (hermes-agent change apk-signing-helper). The key
+// lives in a private folder and the macOS Keychain, out of every repository. When key.properties is absent,
+// a release build ends by running `hermes apk sign` on each unsigned APK (<name>-signed.apk beside it), in
+// ascending ABI version-code order so the signer's no-downgrade rule accepts every split. Inside a Hermes
+// project chat the Hermes home is out of reach, so this step only names the APKs to pass to sign_apk.
+// A failed signing keeps the unsigned APK and does not fail the build.
+val hermesSignRelease = tasks.register("hermesSignRelease") {
+   group = "distribution"
+   description = "Sign unsigned release APKs with `hermes apk sign`."
+   val apkDir = layout.buildDirectory.dir("outputs/apk/release")
+   val gradleSigns = keystorePath.exists()
+   onlyIf { !gradleSigns }
+   doLast {
+       val order = listOf("armeabi-v7a", "arm64-v8a", "x86_64")
+       val unsigned = apkDir.get().asFile
+           .listFiles { f -> f.name.endsWith("-unsigned.apk") }.orEmpty()
+           .sortedBy { f -> order.indexOfFirst { f.name.contains(it) } }
+       if (unsigned.isEmpty()) return@doLast
+       val userHome = System.getProperty("user.home")
+       val hermesHome = File(System.getenv("HERMES_HOME")?.takeIf { it.isNotBlank() } ?: "$userHome/.hermes")
+       val hermes = listOf(System.getenv("HERMES_BIN"), "$userHome/.local/bin/hermes", "/opt/homebrew/bin/hermes")
+           .firstOrNull { it != null && File(it).canExecute() }
+       if (hermes == null || !File(hermesHome, "config.yaml").canRead()) {
+           logger.lifecycle("Release APK left unsigned: Hermes signing is not reachable here. " +
+               "In a Hermes chat, call the sign_apk tool with: ${unsigned.joinToString { it.path }}")
+           return@doLast
+       }
+       for (apk in unsigned) {
+           // Builds may run with a private HOME (scripts/build_private_arm64_release.sh); the Keychain and
+           // Hermes need the real one, which the JVM's user.home still names.
+           val pb = ProcessBuilder(hermes, "apk", "sign", apk.path).redirectErrorStream(true)
+           pb.environment()["HOME"] = userHome
+           pb.environment()["HERMES_HOME"] = hermesHome.path
+           val proc = pb.start()
+           val out = proc.inputStream.bufferedReader().readText().lines()
+               .filterNot { it.isBlank() || it.contains("1Password:") }.joinToString("\n")
+           if (proc.waitFor() == 0) logger.lifecycle(out) else logger.warn("${apk.name} not signed: $out")
+       }
+   }
+}
+tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy(hermesSignRelease) }

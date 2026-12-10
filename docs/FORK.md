@@ -71,11 +71,16 @@ flutter test --update-goldens test/goldens   # only after checking the diff is i
    expectation in `test/release_identity_test.dart`. After a rebase these two
    lines conflict whenever upstream bumps its version: take upstream's
    version and re-append `-you.1`.
-2. `flutter build apk --release --split-per-abi`. Gradle signs with the key
-   named in the repo-root `key.properties` (gitignored). The fork's key is
-   `~/.android/hermes-you-release.jks`, alias `hermes_you`; **back up the
-   keystore and its password** (they are in `key.properties`): every later
-   release must use the same key or installs cannot update.
+2. `flutter build apk --release --split-per-abi` (or
+   `scripts/build_private_arm64_release.sh` for a Fold8 build). Since
+   2026-12-09 Hermes signs: the key (alias `hermes_you`, certificate SHA-256
+   `e0d6ddb5…bb24`) lives in `~/Library/Application Support/HermesSigning`
+   and the macOS Keychain, and the Gradle task `hermesSignRelease` runs
+   `hermes apk sign` after every release build, writing
+   `build/app/outputs/apk/release/*-unsigned-signed.apk`. In a Hermes chat,
+   call the `sign_apk` tool instead (Ryder approves each signing). A repo-root
+   `key.properties`, if one still exists, makes Gradle sign directly instead.
+   Every later release must use the same key or installs cannot update.
 3. Write notes in `docs/releases/v<version>.md` (upstream's `CHANGELOG.md`
    is left alone so rebases stay clean), tag `v<version>` and publish a GitHub
    release on this fork with the APKs. Upstream's `release.yml` only runs in
